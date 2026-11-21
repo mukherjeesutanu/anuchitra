@@ -40,12 +40,18 @@ import { rickshawStyle } from './rickshaw';
 import { bollywoodStyle } from './bollywood';
 import { bidriStyle } from './bidri';
 import { kanthaStyle } from './kantha';
+import { gondStyle } from './gond';
+import { bhilStyle } from './bhil';
+import { sohraiStyle } from './sohrai';
+import { lippanStyle } from './lippan';
+import { kolamStyle } from './kolam';
 
 /** Style registry. To add a style: create src/art/<name>/index.ts exporting an ArtStyle and register it here. */
 // Chitrakar styles first. The molart styles stay in the tree (as templates) but are not registered.
 const styles: ArtStyle[] = [
   normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle,
   warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, truckArtStyle, rickshawStyle, bollywoodStyle, bidriStyle, kanthaStyle,
+  gondStyle, bhilStyle, sohraiStyle, lippanStyle, kolamStyle,
 ];
 void [schieleStyle, picassoStyle, klimtStyle, vanGoghStyle, daliStyle, monetStyle, hokusaiStyle, okeeffeStyle, warholStyle, pollockStyle, kandinskyStyle, matisseStyle, mondrianStyle, sumieStyle, davinciStyle, glassStyle, asciiFoldStyle, toonStyle, surfaceStyle, frostedStyle];
 
