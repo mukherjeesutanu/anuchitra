@@ -52,10 +52,11 @@ import { kolamStyle } from './kolam';
 // Chitrakar styles first. The molart styles stay in the tree (as templates) but are not registered.
 const styles: ArtStyle[] = [
   normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle,
-  warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, truckArtStyle, rickshawStyle, bollywoodStyle, bidriStyle, kanthaStyle, ajantaStyle, pichwaiStyle,
+  warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, bollywoodStyle, bidriStyle, kanthaStyle, ajantaStyle, pichwaiStyle,
   gondStyle, bhilStyle, sohraiStyle, lippanStyle, kolamStyle,
 ];
-void [schieleStyle, picassoStyle, klimtStyle, vanGoghStyle, daliStyle, monetStyle, hokusaiStyle, okeeffeStyle, warholStyle, pollockStyle, kandinskyStyle, matisseStyle, mondrianStyle, sumieStyle, davinciStyle, glassStyle, asciiFoldStyle, toonStyle, surfaceStyle, frostedStyle];
+// Unregistered (not Indian): truck art (Pakistan), rickshaw art (Bangladesh). Source kept as templates.
+void [truckArtStyle, rickshawStyle, schieleStyle, picassoStyle, klimtStyle, vanGoghStyle, daliStyle, monetStyle, hokusaiStyle, okeeffeStyle, warholStyle, pollockStyle, kandinskyStyle, matisseStyle, mondrianStyle, sumieStyle, davinciStyle, glassStyle, asciiFoldStyle, toonStyle, surfaceStyle, frostedStyle];
 
 export function registerStyle(s: ArtStyle) {
   const i = styles.findIndex((x) => x.id === s.id);
