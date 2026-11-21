@@ -55,10 +55,10 @@ const GLASS_PRESETS: [string, string, string][] = [
   ['Violet', '#a98bf5', '#5b7cf0'],
   ['Smoke', '#a9b4c4', '#6f7f9a'],
 ];
-const SETTINGS_KEY = 'chitrakar.settings.v2';
+const SETTINGS_KEY = 'kanada.settings.v2';
 /** What was being drawn when the page last died (set before a change, cleared once the picture has stood for a few seconds). */
-const PENDING_KEY = 'chitrakar.pending.v1';
-const camKey = (id: string) => `chitrakar.camera.v1.${id}`;
+const PENDING_KEY = 'kanada.pending.v1';
+const camKey = (id: string) => `kanada.camera.v1.${id}`;
 const store = {
   get<T>(k: string): T | null {
     try {
@@ -117,14 +117,14 @@ export class App {
     const pend = store.get<{ style?: string; art?: boolean }>(PENDING_KEY);
     if (pend && typeof pend.style === 'string') {
       const label = allStyles().find((x) => x.id === pend.style)?.label ?? pend.style;
-      this.safeStartNote = `chitrakar did not finish drawing “${label}”${pend.art ? ' in art mode' : ''} last time, so it started in Scientific instead. Please report this style.`;
+      this.safeStartNote = `kanada did not finish drawing “${label}”${pend.art ? ' in art mode' : ''} last time, so it started in Scientific instead. Please report this style.`;
       this.settings.style = 'normal';
       this.settings.artMode = false;
       store.set(SETTINGS_KEY, this.settings);
     }
     // one-time: versions before the safe start left no marker, so the first start with it begins from the scientific view
-    if (!store.get<boolean>('chitrakar.safeStart.v1')) {
-      store.set('chitrakar.safeStart.v1', true);
+    if (!store.get<boolean>('kanada.safeStart.v1')) {
+      store.set('kanada.safeStart.v1', true);
       if (this.settings.style !== 'normal' || this.settings.artMode) {
         this.settings.style = 'normal';
         this.settings.artMode = false;
@@ -311,13 +311,13 @@ export class App {
     const drawer = h(
       'aside',
       { class: 'drawer', 'aria-label': 'More', inert: '' },
-      h('header', {}, h('h1', {}, 'chitrakar'), closeBtn),
+      h('header', {}, h('h1', {}, 'Kanada'), closeBtn),
       h('section', {}, h('h2', {}, 'Structure'), h('div', { class: 'row' }, openBtn, file, sampleSel), h('div', { class: 'row' }, pdbId, fetchBtn)),
       h('section', {}, h('h2', {}, 'Picture'), h('div', { class: 'row' }, h('label', {}, 'Seed ', seed), size), h('div', { class: 'row' }, resetBtn, camBtn, galleryBtn)),
       h('section', {}, h('h2', {}, 'Light'), h('div', { class: 'row light' }, lightOn, lightAngle, lightColor)),
       h('section', {}, h('h2', {}, 'Background'), h('div', { class: 'row' }, groundColor, h('label', { class: 'check' }, groundPlain, ' Plain'), groundReset)),
       h('section', {}, h('h2', {}, 'Style'), technique),
-      h('section', {}, h('h2', {}, 'About'), els.info, h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch styles.')),
+      h('section', {}, h('h2', {}, 'About'), els.info, h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch styles.'), h('p', { class: 'technique' }, 'Kanada is named after Kaṇāda, the sage of the Vaiśeṣika atomism. Built on ', h('a', { href: 'https://github.com/martin-steinegger/molart', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger (MIT).')),
     );
     const setDrawer = (open: boolean) => {
       drawer.classList.toggle('open', open);
@@ -329,7 +329,7 @@ export class App {
     closeBtn.addEventListener('click', () => setDrawer(false));
     scrim.addEventListener('click', () => setDrawer(false));
     window.addEventListener('keydown', (e) => e.key === 'Escape' && setDrawer(false));
-    const top = h('div', { class: 'top' }, h('div', { class: 'brand' }, h('h1', {}, 'chitrakar'), els.name, els.hint), h('div', { class: 'row' }, moreBtn, exportBtn));
+    const top = h('div', { class: 'top' }, h('div', { class: 'brand' }, h('h1', {}, 'Kanada'), els.name, els.hint), h('div', { class: 'row' }, moreBtn, exportBtn));
     const dock = h(
       'footer',
       { class: 'dock' },
@@ -591,7 +591,7 @@ export class App {
       this.refreshChainUI();
       this.refreshStyleUI();
       this.refreshInfo();
-      document.title = `chitrakar — ${s.id}`;
+      document.title = `Kanada — ${s.id}`;
     } catch (e) {
       this.showError((e as Error).message);
       throw e;

@@ -30,9 +30,9 @@ export function serveStatic(root) {
   });
 }
 
-/** Find a Chromium executable: $MOLART_CHROMIUM, Playwright cache, or system Chrome. */
+/** Find a Chromium executable: $KANADA_CHROME, Playwright cache, or system Chrome. */
 export function findChromium() {
-  if (process.env.MOLART_CHROMIUM) return process.env.MOLART_CHROMIUM;
+  if ((process.env.KANADA_CHROME || process.env.MOLART_CHROMIUM)) return (process.env.KANADA_CHROME || process.env.MOLART_CHROMIUM);
   const cache = join(homedir(), '.cache', 'ms-playwright');
   if (existsSync(cache)) {
     const dirs = readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse();
@@ -62,5 +62,5 @@ export async function launch({ width = 1200, height = 900 } = {}) {
 
 export async function openApp(page, baseUrl, query = 'empty=1') {
   await page.goto(`${baseUrl}?${query}`);
-  await page.waitForFunction(() => !!window.molart, null, { timeout: 30000 });
+  await page.waitForFunction(() => !!window.kanada, null, { timeout: 30000 });
 }

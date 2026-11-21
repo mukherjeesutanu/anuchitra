@@ -1,12 +1,12 @@
 {
-  "name": "chitrakar",
+  "name": "kanada",
   "version": "0.1.0",
   "description": "Renderings of real protein structures inspired by Indian artists (built on the molart engine); coordinates never change.",
   "license": "MIT",
   "private": true,
   "type": "module",
   "bin": {
-    "chitrakar": "cli/chitrakar.mjs"
+    "kanada": "cli/kanada.mjs"
   },
   "scripts": {
     "dev": "vite",

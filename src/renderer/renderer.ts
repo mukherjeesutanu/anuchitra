@@ -331,7 +331,7 @@ export class MolartRenderer {
 
   setCameraState(c: CameraState) {
     if (!MolartRenderer.validCamera(c)) {
-      console.warn('molart: ignoring invalid camera state', c);
+      console.warn('kanada: ignoring invalid camera state', c);
       this.resetCamera();
       return;
     }

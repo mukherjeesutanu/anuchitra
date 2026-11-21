@@ -22,7 +22,7 @@ export const pattachitraStyle: ArtStyle = {
   ribbon: { helixWidth: 3.4, helixThickness: 0.26, strandWidth: 3.0, strandThickness: 0.28, arrowWidth: 4.3, coilWidth: 1.2, coilThickness: 0.28, coilFlatness: 8, flatness: 12 },
   paper: { color: [0.55, 0.11, 0.08], grain: 0.35, fibre: 0.3, through: 0.04 },
   art: {
-    note: 'the chitrakara\u2019s ornament: helices open into lobed lotus forms, strands into long leaves, and loops are the fine tendrils that fill the spaces between — everything edged with a band of flowers.',
+    note: 'the kanada\u2019s ornament: helices open into lobed lotus forms, strands into long leaves, and loops are the fine tendrils that fill the spaces between — everything edged with a band of flowers.',
     fit: 0.3,
     ribbon: { smooth: { helix: 8, strand: 4, coil: 4 }, face: 'all', gap: 0.8, outline: { helix: { kind: 'scallop', lobes: 7, amount: 0.22 }, strand: { kind: 'petal', amount: 0.7 }, coil: { kind: 'brush', amount: 0.5, min: 0.45 } }, helixWidth: 6.0, strandWidth: 3.8, coilWidth: 1.1 },
   },

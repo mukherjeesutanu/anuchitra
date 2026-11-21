@@ -37,7 +37,7 @@ export interface Structure {
   readonly id: string;
   readonly title: string;
   readonly format: 'pdb' | 'mmcif';
-  /** Atom coordinates exactly as parsed (x,y,z interleaved). Never mutated by molart. */
+  /** Atom coordinates exactly as parsed (x,y,z interleaved). Never mutated by the renderer. */
   readonly coords: Float64Array;
   readonly atomNames: readonly string[];
   readonly atomElements: readonly string[];

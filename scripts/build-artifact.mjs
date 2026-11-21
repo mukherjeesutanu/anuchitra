@@ -1,6 +1,6 @@
 // Build a self-contained page for hosting as a claude.ai Artifact (or any static host with a strict CSP):
 // one HTML fragment with inlined CSS + JS, plus the sample structures as separate files.
-// usage: node scripts/build-artifact.mjs  → dist-artifact/molart.html, dist-artifact/samples/*
+// usage: node scripts/build-artifact.mjs  → dist-artifact/kanada.html, dist-artifact/samples/*
 import { build } from 'vite';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,13 +20,13 @@ await build({
     target: 'es2022',
     cssCodeSplit: false,
     assetsInlineLimit: 1e8,
-    rollupOptions: { output: { inlineDynamicImports: true, entryFileNames: 'molart.js', assetFileNames: 'molart[extname]' } },
+    rollupOptions: { output: { inlineDynamicImports: true, entryFileNames: 'kanada.js', assetFileNames: 'kanada[extname]' } },
   },
 });
-const js = readFileSync(join(TMP, 'molart.js'), 'utf8');
-const css = readFileSync(join(TMP, 'molart.css'), 'utf8');
+const js = readFileSync(join(TMP, 'kanada.js'), 'utf8');
+const css = readFileSync(join(TMP, 'kanada.css'), 'utf8');
 if (/<\/script/i.test(js)) throw new Error('bundle contains </script>; cannot inline safely');
-const html = `<title>molart</title>
+const html = `<title>kanada</title>
 <meta name="description" content="Artist-inspired renderings of real protein structures">
 <style>
 ${css}
@@ -37,7 +37,7 @@ ${js}
 </script>
 `;
 mkdirSync(join(OUT, 'samples'), { recursive: true });
-writeFileSync(join(OUT, 'molart.html'), html);
+writeFileSync(join(OUT, 'kanada.html'), html);
 for (const f of readdirSync(join(ROOT, 'public/samples'))) if (f.endsWith('.cif')) cpSync(join(ROOT, 'public/samples', f), join(OUT, 'samples', f));
 rmSync(TMP, { recursive: true, force: true });
-console.log(`dist-artifact/molart.html ${(html.length / 1024).toFixed(0)} KB + ${readdirSync(join(OUT, 'samples')).length} samples`);
+console.log(`dist-artifact/kanada.html ${(html.length / 1024).toFixed(0)} KB + ${readdirSync(join(OUT, 'samples')).length} samples`);
