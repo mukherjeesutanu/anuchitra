@@ -192,6 +192,7 @@ uniform float uGlassDensity;
 uniform float uGlassRefr;
 uniform vec3 uPaper;         // ground colour (linear rgb); white = plain paper
 uniform vec3 uPaperTex;      // (grain, fibre, through) of the ground
+uniform float uCover;        // 1: write coverage to alpha (layers of a multi-style picture), 0: opaque
 uniform float uGlassThick;   // nominal thickness (Å) of a piece whose back face is unknown
 uniform vec2 uRig;           // the studio lights turn with the user's light: (cos, sin) of its angle
 uniform vec3 uRigCol;        // colour of the studio lights (linear rgb)
@@ -452,7 +453,8 @@ void main(){
   if (!bg0) col = mix(col, col * paper / max(max(uPaper.r, max(uPaper.g, uPaper.b)), 1e-3), uPaperTex.z);   // the ground glows through the paint
   col = mix(col, inkCol, clamp(ink * uOpacity, 0.0, 1.0));
   if (bg0 && ink <= 0.0 && cMis.a <= 0.5) col = paper;
-  outColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+  float cover = (bg0 && cMis.a <= 0.5) ? clamp(ink * uOpacity, 0.0, 1.0) : 1.0;
+  outColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), uCover > 0.5 ? cover : 1.0);
 }`;
 
 export const DOWNSAMPLE_FRAG = /* glsl */ `
@@ -460,16 +462,19 @@ precision highp float;
 in vec2 vUv;
 uniform sampler2D tSrc;
 uniform vec2 uSrcTexel;
+uniform float uMode;   // 0: opaque copy; 1: keep alpha (coverage); 2: lay the picture over uGround by its coverage
+uniform vec3 uGround;  // ground colour, display-encoded like the picture
 out vec4 outColor;
 void main(){
   // Source is 2x (or 1x) the output size. A bilinear tap at the output pixel centre averages the
   // 2x2 source block exactly; four extra half-weight taps give a gentle tent filter.
-  vec3 c = texture(tSrc, vUv).rgb * 0.5;
-  c += texture(tSrc, vUv + vec2( 1.0,  1.0) * uSrcTexel).rgb * 0.125;
-  c += texture(tSrc, vUv + vec2(-1.0,  1.0) * uSrcTexel).rgb * 0.125;
-  c += texture(tSrc, vUv + vec2( 1.0, -1.0) * uSrcTexel).rgb * 0.125;
-  c += texture(tSrc, vUv + vec2(-1.0, -1.0) * uSrcTexel).rgb * 0.125;
-  outColor = vec4(c, 1.0);
+  vec4 c = texture(tSrc, vUv) * 0.5;
+  c += texture(tSrc, vUv + vec2( 1.0,  1.0) * uSrcTexel) * 0.125;
+  c += texture(tSrc, vUv + vec2(-1.0,  1.0) * uSrcTexel) * 0.125;
+  c += texture(tSrc, vUv + vec2( 1.0, -1.0) * uSrcTexel) * 0.125;
+  c += texture(tSrc, vUv + vec2(-1.0, -1.0) * uSrcTexel) * 0.125;
+  if (uMode > 1.5) outColor = vec4(mix(uGround, c.rgb, clamp(c.a, 0.0, 1.0)), 1.0);
+  else outColor = vec4(c.rgb, uMode > 0.5 ? c.a : 1.0);
 }`;
 
 

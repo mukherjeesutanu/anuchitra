@@ -15,6 +15,7 @@ usage:
   molart render  <file.pdb|.cif> --style <id> [--width 2400] [--height 2400] [--seed 42]
                  [--deform 0..1] [--colors '#aaaaaa,#bbbbbb'] [--camera cam.json] [--chains A,B]
                  [--chain-styles A=glass,B=klimt] [--no-faces] [--ascii 0..1] [--art]
+                 [--background '#rrggbb'|style] [--plain]
                  [--output out.png]
   molart gallery <file.pdb|.cif> [--styles normal,jaminiroy,ray,nandalal]
                  [--size 1024] [--seed 42] [--deform 0..1] [--camera cam.json] [--chains A]
@@ -22,7 +23,9 @@ usage:
   molart styles
 
 options:
-  --background must be #ffffff (exports are always opaque white); other values are rejected.
+  --background background colour as hex (e.g. '#ffffff', '#000000'), replacing the style's own ground colour
+               (its paper / cloth / wall texture is kept); 'style' or omitted = the style's own ground.
+  --plain      flat, untextured background (drops the ground's grain and fibre); combine with --background.
   --camera     JSON {position,target,up,fov} as produced by "Copy camera" in the app.
   --chains     frame the camera on these chains (all chains are still drawn).
   --chain-styles  give chains their own style (chain id = style id); other chains use --style.
@@ -96,6 +99,8 @@ async function prepare(page, args, file) {
     if (!(v >= 0 && v <= 1)) throw new Error(`--ascii expects a number from 0 to 1 (got "${args.ascii}")`);
     await page.evaluate((x) => window.molart.setAsciiAmount(x), v);
   }
+  const bg = args.background && args.background !== 'style' && args.background !== true ? '#' + args.background.replace(/^#/, '') : null;
+  if (bg || args.plain) await page.evaluate(([c, p]) => window.molart.setGround(c, p), [bg, !!args.plain]);
   if (args.chains) await page.evaluate((c) => window.molart.frameChains(c.split(',')), args.chains);
   else await page.evaluate(() => window.molart.resetCamera());
   if (args.camera) await page.evaluate((c) => window.molart.setCamera(c), JSON.parse(readFileSync(args.camera, 'utf8')));
@@ -106,7 +111,8 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
   if (!cmd || args.help) return console.log(USAGE);
-  if (args.background && args.background.toLowerCase() !== '#ffffff') throw new Error('Only --background #ffffff is supported (protein on pure white).');
+  if (args.background !== undefined && args.background !== true && args.background !== 'style' && !/^#?[0-9a-f]{6}$/i.test(args.background))
+    throw new Error(`--background expects a hex colour like '#ffffff', or 'style' (got "${args.background}")`);
 
   if (cmd === 'styles') {
     const styles = await withPage((page) => page.evaluate(() => window.molart.styles()));

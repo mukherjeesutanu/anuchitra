@@ -40,6 +40,11 @@ export interface RenderParams {
   ascii?: number | null;
   /** Sun: a low key light that casts shadows, turned by `angle` degrees about the viewing direction from upper left, with an sRGB colour. null = off (each style's own even light). */
   light?: { angle: number; color: [number, number, number] } | null;
+  /**
+   * Background override. `color` (sRGB 0..1) replaces the style's ground colour, keeping its texture;
+   * `plain` drops the ground texture (grain and fibre) for a flat, even background. null = the style's own ground.
+   */
+  ground?: { color?: [number, number, number] | null; plain?: boolean } | null;
 }
 
 /** Deterministic 32-bit hash of a string → float seed in [0, 1000). */
@@ -171,6 +176,7 @@ export class MolartRenderer {
         uGlassThick: { value: 0.8 },
         uPaper: { value: new THREE.Vector3(1, 1, 1) },
         uPaperTex: { value: new THREE.Vector3(0, 0, 0) },
+        uCover: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -179,7 +185,7 @@ export class MolartRenderer {
       glslVersion: THREE.GLSL3,
       vertexShader: FULLSCREEN_VERT,
       fragmentShader: DOWNSAMPLE_FRAG,
-      uniforms: { tSrc: { value: null }, uSrcTexel: { value: new THREE.Vector2() } },
+      uniforms: { tSrc: { value: null }, uSrcTexel: { value: new THREE.Vector2() }, uMode: { value: 0 }, uGround: { value: new THREE.Vector3(1, 1, 1) } },
       depthTest: false,
       depthWrite: false,
     });
@@ -266,6 +272,14 @@ export class MolartRenderer {
     this.style = style;
     if (params) this.params = { ...this.params, ...params };
     this.updateMesh();
+  }
+
+  /** The ground a style is painted on, after the user's background override. */
+  private groundOf(style: ArtStyle): ArtStyle['paper'] {
+    const g = this.params.ground, p = style.paper;
+    if (!g || (!g.color && !g.plain)) return p;
+    // a ground of the user's colour is a backdrop: it does not tint the paint laid over it
+    return { color: g.color ?? p?.color ?? [1, 1, 1], grain: g.plain ? 0 : p?.grain, fibre: g.plain ? 0 : p?.fibre, through: g.color ? 0 : p?.through };
   }
 
   setParams(params: Partial<RenderParams>) {
@@ -707,13 +721,17 @@ export class MolartRenderer {
       m.blending = on ? THREE.CustomBlending : THREE.NormalBlending;
       m.blendSrc = on ? THREE.DstColorFactor : THREE.SrcAlphaFactor;
       m.blendDst = on ? THREE.ZeroFactor : THREE.OneMinusSrcAlphaFactor;
+      // alpha carries coverage: the union of what every layer covers (a + b - a·b)
+      m.blendSrcAlpha = on ? THREE.OneFactor : null;
+      m.blendDstAlpha = on ? THREE.OneMinusSrcAlphaFactor : null;
     };
     if (multi) {
       if (!set.accum) set.accum = new THREE.WebGLRenderTarget(gw, gh, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
       r.setRenderTarget(set.accum);
-      // the shared sheet is the base style's ground; each layer is then multiplied onto it on white
-      const pc = this.style.paper?.color ?? [1, 1, 1];
-      r.setClearColor(new THREE.Color().setRGB(pc[0], pc[1], pc[2], THREE.LinearSRGBColorSpace), 1);
+      // the layers are multiplied together on a white sheet with no coverage; at the end the sheet is laid
+      // over the ground (the base style's, or the user's background) by that coverage, so dark grounds work too
+      // (set on the GL state directly: setClearColor would premultiply white by the zero alpha into black)
+      r.state.buffers.color.setClear(1, 1, 1, 0, false);
       r.clear(true, false, false);
     }
     // sun: a depth picture of the whole protein from the light, read by every surface shader for cast shadows
@@ -825,10 +843,11 @@ export class MolartRenderer {
       u.uGlassRefr.value = glass?.refraction ?? 0;
       u.uGlassThick.value = style.ribbon?.strandThickness ?? 0.8;
       // ground: a single layer paints its own ground; with several layers the shared sheet carries it
-      const paper = multi ? undefined : style.paper;
+      const paper = multi ? undefined : this.groundOf(style);
       const pcol = paper?.color ?? [1, 1, 1];
       u.uPaper.value.set(Math.pow(pcol[0], 2.2), Math.pow(pcol[1], 2.2), Math.pow(pcol[2], 2.2));
       u.uPaperTex.value.set(paper?.grain ?? 0, paper?.fibre ?? 0, paper?.through ?? 0);
+      u.uCover.value = multi ? 1 : 0;
       u.uTexel.value.set(1 / gw, 1 / gh);
       u.uPx.value = gh / 1000;
       u.uSeed.value = seedFor(this.structure!.id, this.params.seed);
@@ -888,11 +907,13 @@ export class MolartRenderer {
       } else if (multi) {
         this.downMat.uniforms.tSrc.value = this.comp!.texture;
         this.downMat.uniforms.uSrcTexel.value.set(0, 0);
+        this.downMat.uniforms.uMode.value = 1;
         mul(this.downMat, true);
         this.quad.material = this.downMat;
         r.setRenderTarget(dest);
         r.render(this.quadScene, this.quadCam);
         mul(this.downMat, false);
+        this.downMat.uniforms.uMode.value = 0;
       } else if (ss > 1) {
         this.downMat.uniforms.tSrc.value = this.comp!.texture;
         this.downMat.uniforms.uSrcTexel.value.set(1 / gw, 1 / gh);
@@ -904,9 +925,13 @@ export class MolartRenderer {
     if (multi) {
       this.downMat.uniforms.tSrc.value = set.accum!.texture;
       this.downMat.uniforms.uSrcTexel.value.set(ss > 1 ? 1 / gw : 0, ss > 1 ? 1 / gh : 0);
+      const pc = this.groundOf(this.style)?.color ?? [1, 1, 1];
+      this.downMat.uniforms.uMode.value = 2;
+      this.downMat.uniforms.uGround.value.set(pc[0], pc[1], pc[2]);
       this.quad.material = this.downMat;
       r.setRenderTarget(target);
       r.render(this.quadScene, this.quadCam);
+      this.downMat.uniforms.uMode.value = 0;
     }
     for (const l of this.layers) { l.mesh.visible = true; l.mesh.material = l.front; }
     cam.fov = savedFov;

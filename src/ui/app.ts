@@ -1,7 +1,7 @@
 import { loadStructure } from '../io/load';
 import { coordinateFingerprint, Structure } from '../model/structure';
 import { allStyles, getStyle } from '../art/registry';
-import { CameraState, MolartRenderer, RENDERER_VERSION } from '../renderer/renderer';
+import { CameraState, MolartRenderer, RENDERER_VERSION, type RenderParams } from '../renderer/renderer';
 
 const SAMPLES = [
   { id: '1TIM', label: '1TIM — triosephosphate isomerase (TIM barrel, 2 chains)' },
@@ -34,6 +34,8 @@ interface Settings {
   asciiAmount?: number;
   /** key light: degrees turned from the default direction, and its colour (hex) */
   light?: { angle: number; color: string };
+  /** background override: a hex colour replacing the style's ground (keeps its texture), and/or a plain, untextured ground */
+  ground?: { color?: string; plain?: boolean };
 }
 
 type RGB = [number, number, number];
@@ -152,7 +154,7 @@ export class App {
     root.append(main, ui.dock, ui.scrim, ui.drawer);
     this.r = new MolartRenderer(canvas);
     this.r.style = getStyle(this.settings.style);
-    this.r.params = { seed: this.settings.seed, deform: this.settings.deform, light: this.lightParam() };
+    this.r.params = { seed: this.settings.seed, deform: this.settings.deform, light: this.lightParam(), ground: this.groundParam() };
     this.r.controls.addEventListener('change', () => this.scheduleCameraSave());
     this.bindDrop(main);
     this.bindKeys(canvas);
@@ -283,6 +285,16 @@ export class App {
     lightAngle.addEventListener('input', () => this.setLight(parseFloat(lightAngle.value), lightColor.value));
     lightColor.addEventListener('input', () => this.setLight(parseFloat(lightAngle.value), lightColor.value));
     lightOn.addEventListener('click', () => (this.settings.light ? this.setLight(null) : this.setLight(parseFloat(lightAngle.value), lightColor.value)));
+    // background: the style's own ground by default; a colour of one's choice, and/or without texture
+    const groundColor = h('input', { id: 'groundColor', type: 'color', value: this.settings.ground?.color ?? '#ffffff', 'aria-label': 'Background colour', title: 'Background colour' }) as HTMLInputElement;
+    const groundPlain = h('input', { type: 'checkbox', id: 'groundPlain' }) as HTMLInputElement;
+    groundPlain.checked = !!this.settings.ground?.plain;
+    const groundReset = h('button', { class: 'quiet', title: "Use the style's own ground" }, 'Style ground');
+    groundColor.addEventListener('input', () => this.setGround(groundColor.value, groundPlain.checked));
+    groundPlain.addEventListener('change', () => this.setGround(this.settings.ground?.color ?? null, groundPlain.checked));
+    groundReset.addEventListener('click', () => this.setGround(null, false));
+    els.groundColor = groundColor;
+    els.groundPlain = groundPlain;
     els.lightOn = lightOn;
     els.lightAngle = lightAngle;
     els.lightColor = lightColor;
@@ -303,6 +315,7 @@ export class App {
       h('section', {}, h('h2', {}, 'Structure'), h('div', { class: 'row' }, openBtn, file, sampleSel), h('div', { class: 'row' }, pdbId, fetchBtn)),
       h('section', {}, h('h2', {}, 'Picture'), h('div', { class: 'row' }, h('label', {}, 'Seed ', seed), size), h('div', { class: 'row' }, resetBtn, camBtn, galleryBtn)),
       h('section', {}, h('h2', {}, 'Light'), h('div', { class: 'row light' }, lightOn, lightAngle, lightColor)),
+      h('section', {}, h('h2', {}, 'Background'), h('div', { class: 'row' }, groundColor, h('label', { class: 'check' }, groundPlain, ' Plain'), groundReset)),
       h('section', {}, h('h2', {}, 'Style'), technique),
       h('section', {}, h('h2', {}, 'About'), els.info, h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch styles.')),
     );
@@ -636,6 +649,24 @@ export class App {
   }
 
   /** Sun: on with a direction (degrees turned from upper left) and a hex colour; null turns it off. */
+  private groundParam(): RenderParams['ground'] {
+    const g = this.settings.ground;
+    if (!g) return null;
+    const c = g.color ? hexToRgb(g.color) : null;
+    return c || g.plain ? { color: c, plain: !!g.plain } : null;
+  }
+
+  /** Background: a hex colour replacing the style's ground (null keeps the style's colour); plain drops its texture. */
+  setGround(color: string | null, plain = false) {
+    const c = color && hexToRgb(color) ? rgbToHex(hexToRgb(color)!) : undefined;
+    if (!c && !plain) delete this.settings.ground;
+    else this.settings.ground = { ...(c ? { color: c } : {}), ...(plain ? { plain: true } : {}) };
+    (this.els.groundPlain as HTMLInputElement).checked = !!plain;
+    if (c) (this.els.groundColor as HTMLInputElement).value = c;
+    this.r.setParams({ ground: this.groundParam() });
+    this.saveSettings();
+  }
+
   setLight(angle: number | null, color = '#ffffff') {
     if (angle === null) delete this.settings.light;
     else this.settings.light = { angle: ((angle % 360) + 360) % 360, color };
@@ -672,7 +703,7 @@ export class App {
     const n = this.settings.exportSize;
     const blob = await this.r.exportPNG(n, n);
     const name = `${this.structure.id}-${this.settings.style}-seed${this.settings.seed}-${n}.png`;
-    this.showImageDialog(blob, name, `${name} · ${n} × ${n} px · opaque white background`, `Exported ${this.settings.style} rendering of ${this.structure.id}`);
+    this.showImageDialog(blob, name, `${name} · ${n} × ${n} px · opaque background`, `Exported ${this.settings.style} rendering of ${this.structure.id}`);
   }
 
   private showImageDialog(blob: Blob, name: string, title: string, alt: string) {
