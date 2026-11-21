@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
-    "prepare": "vite build --logLevel error"
+    "prepack": "vite build --logLevel error"
   },
   "dependencies": {
     "three": "^0.187.0",
