@@ -49,14 +49,15 @@ import { lippanStyle } from './lippan';
 import { kolamStyle } from './kolam';
 import { abanindranathStyle } from './abanindranath';
 import { rabindranathStyle } from './rabindranath';
+import { razaStyle } from './raza';
+import { sherGilStyle } from './shergil';
 
 /** Style registry. To add a style: create src/art/<name>/index.ts exporting an ArtStyle and register it here. */
 // Chitrakar styles first. The molart styles stay in the tree (as templates) but are not registered.
 const styles: ArtStyle[] = [
-  normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle,
+  normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle, abanindranathStyle, rabindranathStyle, razaStyle, sherGilStyle,
   warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, bollywoodStyle, bidriStyle, kanthaStyle, ajantaStyle, pichwaiStyle,
   gondStyle, bhilStyle, sohraiStyle, lippanStyle, kolamStyle,
-  abanindranathStyle, rabindranathStyle,
 ];
 // Unregistered (not Indian): truck art (Pakistan), rickshaw art (Bangladesh). Source kept as templates.
 void [truckArtStyle, rickshawStyle, schieleStyle, picassoStyle, klimtStyle, vanGoghStyle, daliStyle, monetStyle, hokusaiStyle, okeeffeStyle, warholStyle, pollockStyle, kandinskyStyle, matisseStyle, mondrianStyle, sumieStyle, davinciStyle, glassStyle, asciiFoldStyle, toonStyle, surfaceStyle, frostedStyle];
