@@ -49,13 +49,14 @@ import { lippanStyle } from './lippan';
 import { kolamStyle } from './kolam';
 import { abanindranathStyle } from './abanindranath';
 import { rabindranathStyle } from './rabindranath';
+import { rabindranathDoodleStyle } from './rabindranathdoodle';
 import { razaStyle } from './raza';
 import { sherGilStyle } from './shergil';
 
 /** Style registry. To add a style: create src/art/<name>/index.ts exporting an ArtStyle and register it here. */
 // Chitrakar styles first. The molart styles stay in the tree (as templates) but are not registered.
 const styles: ArtStyle[] = [
-  normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle, abanindranathStyle, rabindranathStyle, razaStyle, sherGilStyle,
+  normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle, abanindranathStyle, rabindranathStyle, rabindranathDoodleStyle, razaStyle, sherGilStyle,
   warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, bollywoodStyle, bidriStyle, kanthaStyle, ajantaStyle, pichwaiStyle,
   gondStyle, bhilStyle, sohraiStyle, lippanStyle, kolamStyle,
 ];
