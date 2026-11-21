@@ -43,16 +43,29 @@ export function findChromium() {
       }
     }
   }
-  for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']) if (existsSync(p)) return p;
+  const win = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
+    .flatMap((d) => [join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'), join(d, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), join(d, 'Chromium', 'Application', 'chrome.exe')]);
+  for (const p of [
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/usr/bin/microsoft-edge',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    ...win,
+  ]) if (existsSync(p)) return p;
   return undefined; // let Playwright try its default
 }
 
 export async function launch({ width = 1200, height = 900 } = {}) {
-  const browser = await chromium.launch({
-    executablePath: findChromium(),
+  const executablePath = findChromium();
+  let browser;
+  try {
+  browser = await chromium.launch({
+    executablePath,
     headless: true,
     args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
+  } catch (e) {
+    throw new Error(`Could not start a Chrome-type browser${executablePath ? ` (${executablePath})` : ''}. Install Google Chrome, Chromium or Edge, ` +
+      `or run: npx playwright install chromium   (or point KANADA_CHROME at a browser).\n${String(e.message).split('\n')[0]}`);
+  }
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

@@ -166,8 +166,10 @@ async function resolveInput(q) {
   if (/^[0-9][a-z0-9]{3}$/i.test(id)) {
     const up = id.toUpperCase();
     for (const ext of ['.cif', '.pdb']) {
-      const sample = join(ROOT, 'public', 'samples', up + ext);
-      if (existsSync(sample)) return { file: sample, id: up };
+      for (const dir of [join(ROOT, 'public', 'samples'), join(ROOT, 'dist', 'samples')]) {
+        const sample = join(dir, up + ext);
+        if (existsSync(sample)) return { file: sample, id: up };
+      }
     }
     const cached = join(CACHE, up + '.cif');
     if (existsSync(cached)) return { file: cached, id: up };
@@ -203,10 +205,16 @@ function newestMtime(dir) {
 /** Build the app when it is missing or older than its sources, so nobody has to remember `npm run build`. */
 function ensureBuilt() {
   const dist = join(ROOT, 'dist', 'index.html');
+  const vite = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  // an installed package ships the built app and no sources: use it as it is
+  if (!existsSync(join(ROOT, 'src')) || !existsSync(vite)) {
+    if (existsSync(dist)) return join(ROOT, 'dist');
+    throw new Error('The app is not built and the build tools are missing. In the source folder run: npm install && npm run build');
+  }
   const stale = !existsSync(dist) || newestMtime(join(ROOT, 'src')) > statSync(dist).mtimeMs || statSync(join(ROOT, 'index.html')).mtimeMs > statSync(dist).mtimeMs;
   if (stale) {
     note(existsSync(dist) ? 'sources changed, rebuilding the app …' : 'building the app (first run) …');
-    execSync(`"${process.execPath}" "${join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js')}" build --logLevel error`, { cwd: ROOT, stdio: 'inherit' });
+    execSync(`"${process.execPath}" "${vite}" build --logLevel error`, { cwd: ROOT, stdio: 'inherit' });
   }
   return join(ROOT, 'dist');
 }
@@ -316,7 +324,8 @@ async function listStyles(args) {
 async function openAppCmd() {
   const server = await serveStatic(ensureBuilt());
   console.log(`Kanada is running at ${b(server.url)}  ${dim('(Ctrl+C to stop)')}`);
-  try { spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [server.url], { stdio: 'ignore', detached: true }).unref(); } catch { /* print the URL only */ }
+  const [cmd, argv] = process.platform === 'darwin' ? ['open', [server.url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', server.url]] : ['xdg-open', [server.url]];
+  try { spawn(cmd, argv, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch { /* print the URL only */ }
   await new Promise(() => {});
 }
 

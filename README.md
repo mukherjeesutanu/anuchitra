@@ -79,6 +79,24 @@ Truck art and rickshaw art (Pakistan, Bangladesh) and the original molart styles
 ground (lime wash, handmade paper, cloth) instead of plain white; `through` lets the ground glow
 through the paint. With per-chain styles the base style's ground is used.
 
+## Install on another machine
+
+Kanada needs **Node.js 18 or newer** and **a Chrome-type browser** (Google Chrome, Chromium or Edge).
+It runs on Linux, macOS and Windows.
+
+1. Copy `release/kanada-0.1.0.tgz` to the machine (it is about 1 MB). Make it with `npm pack --pack-destination release`
+   in this folder.
+2. Install it:
+   ```bash
+   npm install -g kanada-0.1.0.tgz
+   ```
+   Without admin rights: `npm install -g --prefix ~/.local kanada-0.1.0.tgz` (then `~/.local/bin` must be on PATH).
+   With conda: `conda create -n kanada -c conda-forge nodejs` first, then the install line inside that env.
+3. Check it: `kanada 1ubq raza`
+
+If no browser is found: install Chrome/Chromium, or run `npx playwright install chromium`,
+or set `KANADA_CHROME=/path/to/chrome`. Uninstall with `npm uninstall -g kanada`.
+
 ## Run
 
 Node 20+ (conda env `kanada`).

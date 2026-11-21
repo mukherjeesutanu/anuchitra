@@ -1,7 +1,7 @@
 {
   "name": "kanada",
   "version": "0.1.0",
-  "description": "Renderings of real protein structures inspired by Indian artists (built on the molart engine); coordinates never change.",
+  "description": "Kanada: protein structures painted in the manner of Indian artists (built on the molart engine); coordinates never change.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -13,17 +13,27 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "prepack": "npm run build"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "playwright-core": "^1.65.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/three": "^0.187.0",
-    "playwright-core": "^1.65.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^4.1.12"
-  }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "cli/",
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ]
 }
