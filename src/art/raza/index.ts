@@ -7,11 +7,11 @@ import { ArtStyle, baseInk } from '../types';
  * field is ordered into horizontal registers. The palette is that of the five elements — black, a deep
  * red, ochre and saffron, ultramarine, green, and white — laid flat inside hard geometric divisions, the
  * acrylic often scumbled so that the colour beneath breaks through a dry top layer.
- *   helices — the fire colours (deep red, saffron, ochre) in flat registers running along the band, a
- *             black border register, and here and there a black bindu ringed by all the elements;
- *   strands — the cool elements: ultramarine or green triangles against white, meeting point to point;
+ *   helices — one flat fire colour (deep red, saffron or ochre) per helix inside a black border register, and
+ *             now and then a small black bindu inside white and blue rings — kept sparse and calm;
+ *   strands — the cool elements: long ultramarine or green triangles, tone on tone, meeting point to point;
  *             the arrowhead a single saffron triangle with a black bindu;
- *   loops   — ochre, cut into short segments by black bars;
+ *   loops   — white, cut into short segments by black bars (ochre in art mode);
  *   ground  — a dark, scumbled black, as in the late canvases.
  * Drawn from our own reading of the style; no artwork is reproduced.
  */
@@ -81,34 +81,28 @@ vec3 shadeSurface(Surface s){
     } else {
       // horizontal registers along the band: fire colours (deep red, saffron, ochre) in a centre and a middle
       // register, a black border register, divided by a white hairline
+      // calm: one flat fire colour per helix, held by a black border register and a white hairline
       float k0 = floor(h * 3.0);
       vec3 A = element(k0 < 0.5 ? 1.0 : (k0 < 1.5 ? 2.0 : 6.0));
-      vec3 B = element(k0 < 0.5 ? 2.0 : (k0 < 1.5 ? 1.0 : 1.0));
-      c = a < 0.40 ? A : (a < 0.72 ? B : black);
-      c = mix(c, element(5.0), 1.0 - sstep(0.025, 0.05, abs(a - 0.72)));
-      // the bindu: every so often a black seed point ringed by the elements, wider than the band
-      float pitch = 17.0;
+      c = a < 0.74 ? A : black;
+      c = mix(c, element(5.0), 1.0 - sstep(0.02, 0.04, abs(a - 0.74)));
+      under = k0 + 3.0;
+      // the bindu, rarely: a small black seed point inside three rings, a quiet accent, not a pattern
+      float pitch = 42.0;
       float bid = floor(X / pitch);
       float cx = (bid + 0.5) * pitch;
-      float has = step(0.45, hash11(bid * 2.7 + s.chain * 1.3 + s.seed));
+      float has = step(0.5, hash11(bid * 2.7 + s.chain * 1.3 + s.seed));
       float r = length(vec2(X - cx, Y)) / 0.5;
-      if (has > 0.5 && r < 8.0) {
-        c = ringCol(floor(r));
-        float fr = fract(r);
-        c = mix(c, black, (1.0 - sstep(0.04, 0.09, min(fr, 1.0 - fr))) * step(1.0, r));
-        under = floor(r) + 2.0;
-      } else {
-        under = k0 + 3.0;
+      if (has > 0.5 && r < 4.0) {
+        float ri = floor(r);
+        c = ri < 0.5 ? black : (ri < 1.5 ? element(5.0) : (ri < 2.5 ? element(3.0) : black));
+        under = ri + 2.0;
       }
-      // between the bindus: a block of radiating bands cut square across the band, like the rays of the bindu
-      float g = fract(X / pitch);
-      float rays = step(0.18, g) * step(g, 0.30) * step(0.5, fract(X * 1.4));
-      c = mix(c, element(5.0), rays * step(a, 0.72) * 0.9);
     }
     if (back) c *= 0.55;
   } else if (s.ss > 1.5) {
     // paired triangles, point to point: prakriti (pointing back) and purusha (pointing on)
-    float L = 4.4;
+    float L = 11.0;
     float cell = floor(X / L);
     float u = fract(X / L);
     float dir = mod(cell, 2.0);
@@ -118,7 +112,8 @@ vec3 shadeSurface(Surface s){
     // the strands carry the cool elements: ultramarine and green triangles against white
     float sh = hash11(floor(X / 20.0) * 1.3 + s.chain * 7.1 + s.seed);
     vec3 A = element(sh < 0.55 ? 3.0 : 4.0);
-    vec3 B = mix(element(5.0), element(sh < 0.55 ? 4.0 : 3.0), step(0.75, h));
+    // tone on tone: the second triangle is the same element, deepened, so the pairs read as one quiet band
+    vec3 B = A * 0.70 + black * 0.30;
     if (art) {
       // the whole strand is one triangle; bands across it like the registers of a mandala, a bindu near the base
       float band = floor(s.run.x * 5.0);
@@ -133,23 +128,22 @@ vec3 shadeSurface(Surface s){
       c = mix(B, A, inTri);
       // a black hairline traces each triangle edge
       float e = abs(a - (1.0 - uu));
-      c = mix(c, black, 1.0 - sstep(0.03, 0.06, e));
+      c = mix(c, art ? black : element(5.0), 1.0 - sstep(0.025, 0.05, e));
       under = floor(h * 4.0) + 1.0 + inTri;
       if (s.arrow > 0.5) {
         c = element(2.0);
-        float bx = length(vec2(fract(X / 4.0) - 0.5, Y * 0.55));
+        float bx = length(vec2((fract(X / 9.0) - 0.5) * 2.2, Y * 0.55));
         c = mix(c, black, 1.0 - sstep(0.20, 0.26, bx));
         under = 1.0;
       }
       if (back) c *= 0.55;
     }
   } else {
-    // loops: ochre, cut into short segments by black bars; a red bar now and then
-    c = element(6.0);
-    float g = fract(X / 1.8 + hash11(s.chain * 3.0 + s.seed));
-    float bar = 1.0 - sstep(0.06, 0.10, abs(g - 0.5));
-    float red = step(0.72, hash11(floor(X / 1.8) * 1.7 + s.chain));
-    c = mix(c, red > 0.5 ? element(1.0) : black, bar);
+    // loops: white lines cut into short segments by black bars (ochre in the bindu pictures)
+    c = art ? element(6.0) : element(5.0) * 0.92;
+    float g = fract(X / 4.5 + hash11(s.chain * 3.0 + s.seed));
+    float bar = 1.0 - sstep(0.03, 0.05, abs(g - 0.5));
+    c = mix(c, black, bar);
     under = 6.0;
   }
   // scumbled acrylic: a dry top layer dragged over the colour beneath, which shows through in broken patches
@@ -157,8 +151,8 @@ vec3 shadeSurface(Surface s){
   float drag = fbm2(sp + vec2(fbm2(sp * 0.5) * 2.0, 0.0));
   float through = sstep(0.68, 0.82, drag);
   vec3 lower = element(under + 3.0);
-  c = mix(c, mix(c, lower, 0.45), through * 0.55);
-  c *= 0.92 + 0.14 * fbm2(vec2(X * 2.6, Y * 7.0) + s.seed);
+  c = mix(c, mix(c, lower, 0.35), through * (art ? 0.55 : 0.35));
+  c *= 0.94 + 0.10 * fbm2(vec2(X * 2.6, Y * 7.0) + s.seed);
   return lin(c);
 }`,
   ink: { ...baseInk, color: [0.04, 0.035, 0.03], color2: [0.04, 0.035, 0.03], width: 1.6, widthVar: 0.0, wobble: 0.0, crease: 1.0, softness: 0.3, frequency: 1.0, breaks: 0, dissolve: 0.04, dissolveWidth: 0.8 },
