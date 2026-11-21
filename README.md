@@ -84,18 +84,38 @@ through the paint. With per-chain styles the base style's ground is used.
 Kanada needs **Node.js 18 or newer** and **a Chrome-type browser** (Google Chrome, Chromium or Edge).
 It runs on Linux, macOS and Windows.
 
-1. Copy `release/kanada-0.1.0.tgz` to the machine (it is about 1 MB). Make it with `npm pack --pack-destination release`
-   in this folder.
-2. Install it:
-   ```bash
-   npm install -g kanada-0.1.0.tgz
-   ```
-   Without admin rights: `npm install -g --prefix ~/.local kanada-0.1.0.tgz` (then `~/.local/bin` must be on PATH).
-   With conda: `conda create -n kanada -c conda-forge nodejs` first, then the install line inside that env.
-3. Check it: `kanada 1ubq raza`
+The repository is private, so the machine needs the GitHub CLI logged in to an account with access
+(`gh auth login`). Then:
 
-If no browser is found: install Chrome/Chromium, or run `npx playwright install chromium`,
-or set `KANADA_CHROME=/path/to/chrome`. Uninstall with `npm uninstall -g kanada`.
+```bash
+gh release download v0.1.0 -R mukherjeesutanu/kanada -p '*.tgz'
+npm install -g kanada-0.1.0.tgz
+kanada 1ubq raza
+```
+
+- Without admin rights: `npm install -g --prefix ~/.local kanada-0.1.0.tgz` (then `~/.local/bin` must be on PATH).
+- With conda: `conda create -n kanada -c conda-forge nodejs`, activate it, then the install line.
+- No `gh`? Download `kanada-0.1.0.tgz` from the Releases page in the browser, or copy it from another machine.
+- No browser found: install Chrome/Chromium, or `npx playwright install chromium`, or set `KANADA_CHROME=/path/to/chrome`.
+- Uninstall: `npm uninstall -g kanada`.
+
+(`npm install -g github:...` does not work for this repo: npm links global git installs to a temporary folder.)
+
+### Making a new release
+
+```bash
+# bump "version" in package.json, commit, then:
+npm pack --pack-destination release          # builds the app and writes release/kanada-<version>.tgz
+gh release create v<version> release/kanada-<version>.tgz -R mukherjeesutanu/kanada
+```
+
+### Working from the source
+
+```bash
+git clone https://github.com/mukherjeesutanu/kanada && cd kanada
+npm install
+ln -s "$PWD/bin/kanada" ~/.local/bin/kanada   # the command now runs this checkout and rebuilds on changes
+```
 
 ## Run
 
