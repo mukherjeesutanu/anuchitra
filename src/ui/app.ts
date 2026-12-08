@@ -1,6 +1,6 @@
 import { loadStructure } from '../io/load';
 import { coordinateFingerprint, Structure } from '../model/structure';
-import { allStyles, getStyle } from '../art/registry';
+import { allStyles, getStyle, STYLE_GROUPS } from '../art/registry';
 import { CameraState, MolartRenderer, RENDERER_VERSION, type RenderParams } from '../renderer/renderer';
 
 const SAMPLES = [
@@ -151,7 +151,7 @@ export class App {
     const main = h('main', {}, canvas, h('div', { class: 'drop hidden', id: 'drop' }, 'Drop a .pdb / .cif / .mmcif file'));
     const ui = this.buildPanel();
     main.append(ui.top, this.els.error);
-    root.append(main, ui.dock, ui.scrim, ui.drawer);
+    root.append(ui.side, main, ui.opts);
     this.r = new MolartRenderer(canvas);
     this.r.style = getStyle(this.settings.style);
     this.r.params = { seed: this.settings.seed, deform: this.settings.deform, light: this.lightParam(), ground: this.groundParam() };
@@ -166,7 +166,7 @@ export class App {
   }
 
   // ---------- UI ----------
-  private buildPanel(): { top: HTMLElement; dock: HTMLElement; drawer: HTMLElement; scrim: HTMLElement } {
+  private buildPanel(): { top: HTMLElement; side: HTMLElement; opts: HTMLElement } {
     const els = this.els;
     const file = h('input', { type: 'file', accept: '.pdb,.ent,.cif,.mmcif', class: 'hidden', id: 'file' }) as HTMLInputElement;
     file.addEventListener('change', async () => {
@@ -181,21 +181,51 @@ export class App {
     fetchBtn.addEventListener('click', () => void this.fetchPdb(pdbId.value));
     pdbId.addEventListener('keydown', (e) => e.key === 'Enter' && void this.fetchPdb(pdbId.value));
 
+    // style picker: every style as a small picture, in its group, with a search box
     const styleBtns = h('div', { class: 'styles', role: 'group', 'aria-label': 'Artistic style' });
-    allStyles().forEach((s, i) => {
-      const b = h('button', { 'data-style': s.id, 'aria-pressed': 'false', title: i < 10 ? `${s.label} (key ${i === 9 ? 0 : i + 1})` : s.label }, s.label);
-      b.addEventListener('click', () => this.chooseStyle(s.id));
-      styleBtns.append(b);
+    const byId = new Map(allStyles().map((st) => [st.id, st]));
+    const keyOf = new Map(allStyles().map((st, i) => [st.id, i]));
+    const groups: [string, string[]][] = STYLE_GROUPS.map(([g, ids]) => [g, ids.filter((id) => byId.has(id))]);
+    const grouped = new Set(groups.flatMap(([, ids]) => ids));
+    const rest = allStyles().map((st) => st.id).filter((id) => !grouped.has(id));
+    if (rest.length) groups.push(['Other', rest]);
+    for (const [g, ids] of groups) {
+      if (!ids.length) continue;
+      const grid = h('div', { class: 'cards' });
+      for (const id of ids) {
+        const st = byId.get(id)!;
+        const i = keyOf.get(id)!;
+        const img = h('img', { src: (window as unknown as { __ANUCHITRA_THUMBS?: Record<string, string> }).__ANUCHITRA_THUMBS?.[id] ?? `thumbs/${id}.jpg`, alt: '', loading: 'lazy', draggable: 'false' }) as HTMLImageElement;
+        img.addEventListener('error', () => img.classList.add('none'));
+        const b = h('button', { class: 'card', 'data-style': id, 'data-find': `${id} ${st.label} ${g} ${st.technique}`.toLowerCase(), 'aria-pressed': 'false', title: (i < 10 ? `${st.label} (key ${i === 9 ? 0 : i + 1})\n` : `${st.label}\n`) + st.technique }, img, h('span', {}, st.label));
+        b.addEventListener('click', () => this.chooseStyle(id));
+        grid.append(b);
+      }
+      styleBtns.append(h('div', { class: 'group', 'data-group': g }, h('h3', {}, g), grid));
+    }
+    const find = h('input', { type: 'search', placeholder: `Search ${allStyles().length} styles…`, 'aria-label': 'Search styles', class: 'find' }) as HTMLInputElement;
+    find.addEventListener('input', () => {
+      const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      styleBtns.querySelectorAll<HTMLElement>('.group').forEach((grp) => {
+        let any = false;
+        grp.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+          const hay = c.dataset.find ?? '';
+          const hit = words.every((w) => hay.includes(w));
+          c.classList.toggle('hidden', !hit);
+          any ||= hit;
+        });
+        grp.classList.toggle('hidden', !any);
+      });
     });
-    // a mouse wheel moves along the row of styles
-    styleBtns.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      styleBtns.scrollLeft += e.deltaY;
-      e.preventDefault();
-    }, { passive: false });
     const technique = h('p', { class: 'technique' });
     const seed = h('input', { type: 'number', value: String(this.settings.seed), min: '0', step: '1', style: 'width:80px', 'aria-label': 'Seed' }) as HTMLInputElement;
     seed.addEventListener('change', () => this.setSeed(parseInt(seed.value, 10) || 0));
+    const dice = h('button', { title: 'Another variation of the hand-drawn patterns' }, 'New variation');
+    dice.addEventListener('click', () => {
+      const v = Math.floor(Math.random() * 100000);
+      seed.value = String(v);
+      this.setSeed(v);
+    });
     const deform = h('input', { id: 'deformRange', type: 'range', min: '0', max: '1', step: '0.05', value: String(this.settings.deform), 'aria-label': 'Artistic deformation amount' }) as HTMLInputElement;
     deform.addEventListener('change', () => this.setDeform(parseFloat(deform.value)));
     const deformBox = h('section', { class: 'ctl hidden' }, h('label', { id: 'deformTitle', for: 'deformRange' }, 'Melt'), deform);
@@ -305,40 +335,54 @@ export class App {
     els.hint.addEventListener('click', () => file.click());
     const openBtn = h('button', {}, 'Open file…');
     openBtn.addEventListener('click', () => file.click());
-    const moreBtn = h('button', { id: 'moreBtn', class: 'round', 'aria-label': 'More', 'aria-expanded': 'false', title: 'More' }, '···');
-    const closeBtn = h('button', { class: 'round', 'aria-label': 'Close' }, '×');
-    const scrim = h('div', { class: 'scrim hidden' });
-    const drawer = h(
+    // one side panel holding every option, in the order one uses them; the button in the top bar folds it away
+    const moreBtn = h('button', { id: 'moreBtn', class: 'round', 'aria-label': 'Show or hide the styles', 'aria-expanded': 'true', title: 'Show or hide the styles' }, '☰');
+    const exportSide = h('button', { class: 'primary wide' }, 'Export PNG');
+    exportSide.addEventListener('click', () => void this.downloadPNG());
+    const sec = (title: string, ...kids: (Node | string)[]) => h('section', {}, h('h2', {}, title), ...kids);
+    const info = h('details', { class: 'more' }, h('summary', {}, 'Structure details'), els.info);
+    // left: what to draw and in which style; right: everything else
+    const side = h(
       'aside',
-      { class: 'drawer', 'aria-label': 'More', inert: '' },
-      h('header', {}, h('h1', {}, 'Anuchitra'), closeBtn),
-      h('section', {}, h('h2', {}, 'Structure'), h('div', { class: 'row' }, openBtn, file, sampleSel), h('div', { class: 'row' }, pdbId, fetchBtn)),
-      h('section', {}, h('h2', {}, 'Picture'), h('div', { class: 'row' }, h('label', {}, 'Seed ', seed), size), h('div', { class: 'row' }, resetBtn, camBtn, galleryBtn)),
-      h('section', {}, h('h2', {}, 'Light'), h('div', { class: 'row light' }, lightOn, lightAngle, lightColor)),
-      h('section', {}, h('h2', {}, 'Background'), h('div', { class: 'row' }, groundColor, h('label', { class: 'check' }, groundPlain, ' Plain'), groundReset)),
-      h('section', {}, h('h2', {}, 'Style'), technique),
-      h('section', {}, h('h2', {}, 'About'), els.info, h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch styles.'), h('p', { class: 'technique' }, 'Anuchitra is named after Kaṇāda, the sage of the Vaiśeṣika atomism. Built on ', h('a', { href: 'https://github.com/martin-steinegger/molart', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger (MIT).')),
+      { class: 'side', 'aria-label': 'Structure and style' },
+      h('header', {}, h('h1', {}, 'Anuchitra'), h('span', { class: 'sub' }, 'protein structures, painted')),
+      sec('Structure', h('div', { class: 'row' }, pdbId, fetchBtn, openBtn, file), sampleSel, info),
+      sec('Style', find, technique, styleBtns),
     );
-    const setDrawer = (open: boolean) => {
-      drawer.classList.toggle('open', open);
-      drawer.toggleAttribute('inert', !open);
-      scrim.classList.toggle('hidden', !open);
-      moreBtn.setAttribute('aria-expanded', String(open));
+    const opts = h(
+      'aside',
+      { class: 'side opts', 'aria-label': 'Options' },
+      sec('Mode', h('p', { class: 'technique' }, 'Science draws the true ribbon; Art lets the style reshape the forms (coordinates never change).'), h('div', { class: 'row' }, artBox), h('div', { class: 'row' }, artWarn, deformWarn), h('p', { class: 'technique chainlbl' }, 'Apply the chosen style to all chains, or pick one chain to give it its own style:'), els.chainBox, h('div', { class: 'context' }, deformBox, colorBox, facesBox, asciiBox)),
+      sec('Background', h('div', { class: 'row' }, h('label', { class: 'check' }, groundColor, ' Colour'), h('label', { class: 'check' }, groundPlain, ' No texture'), groundReset)),
+      sec('Light', h('p', { class: 'technique' }, 'Sun adds a directional light with cast shadows; the slider turns it, the swatch tints it.'), h('div', { class: 'row light' }, lightOn, lightAngle, lightColor)),
+      sec('Variation', h('div', { class: 'row' }, h('label', {}, 'Seed ', seed), dice)),
+      sec('Export', h('div', { class: 'row' }, h('label', {}, 'Size '), size), exportSide, h('div', { class: 'row' }, galleryBtn), h('div', { class: 'row' }, resetBtn, camBtn)),
+      sec('Help', h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch the first ten styles. Drop a .pdb or .cif file anywhere on the picture; it never leaves your browser.'), h('p', { class: 'technique' }, 'Anuchitra (अणुचित्र): aṇu, atom, and citra, picture. Built on ', h('a', { href: 'https://github.com/martin-steinegger/molart', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger (MIT).')),
+    );
+    const optBtn = h('button', { id: 'optBtn', class: 'round', 'aria-label': 'Show or hide the options', 'aria-expanded': 'true', title: 'Show or hide the options' }, '⚙');
+    const app = () => document.getElementById('app');
+    const small = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1000px)').matches;
+    const fold = (cls: string, btn: HTMLElement, open: boolean) => {
+      app()?.classList.toggle(cls, !open);
+      btn.setAttribute('aria-expanded', String(open));
+      this.r?.invalidate();
     };
-    moreBtn.addEventListener('click', () => setDrawer(!drawer.classList.contains('open')));
-    closeBtn.addEventListener('click', () => setDrawer(false));
-    scrim.addEventListener('click', () => setDrawer(false));
-    window.addEventListener('keydown', (e) => e.key === 'Escape' && setDrawer(false));
-    const top = h('div', { class: 'top' }, h('div', { class: 'brand' }, h('h1', {}, 'Anuchitra'), els.name, els.hint), h('div', { class: 'row' }, moreBtn, exportBtn));
-    const dock = h(
-      'footer',
-      { class: 'dock' },
-      h('div', { class: 'context' }, deformBox, colorBox, facesBox, asciiBox),
-      styleBtns,
-      // bottom row: Science | Art, what the style applies to, and a short label while the picture is an interpretation
-      h('div', { class: 'bar' }, artBox, els.chainBox, artWarn, deformWarn),
-    );
-    return { top, dock, drawer, scrim };
+    if (small()) queueMicrotask(() => { fold('fold-left', moreBtn, false); fold('fold-right', optBtn, false); });
+    moreBtn.addEventListener('click', () => {
+      const open = !!app()?.classList.contains('fold-left');
+      fold('fold-left', moreBtn, open);
+      if (open && small()) fold('fold-right', optBtn, false);
+    });
+    optBtn.addEventListener('click', () => {
+      const open = !!app()?.classList.contains('fold-right');
+      fold('fold-right', optBtn, open);
+      if (open && small()) fold('fold-left', moreBtn, false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && small()) { fold('fold-left', moreBtn, false); fold('fold-right', optBtn, false); }
+    });
+    const top = h('div', { class: 'top' }, h('div', { class: 'brand' }, moreBtn, els.name, els.hint), h('div', { class: 'row' }, exportBtn, optBtn));
+    return { top, side, opts };
   }
 
   private refreshStyleUI() {
@@ -351,7 +395,7 @@ export class App {
       const on = b.dataset.style === shownStyle;
       b.setAttribute('aria-pressed', String(on));
       // keep the chosen style in view inside its own row (never scrolls the page)
-      if (on && row.clientWidth > 0) row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2);
+      if (on && row.clientWidth > 0 && !b.classList.contains('hidden')) b.scrollIntoView({ block: 'nearest' });
     });
     this.els.deformBox.classList.toggle('hidden', !st.deformable);
     const dt = document.getElementById('deformTitle');
@@ -554,9 +598,22 @@ export class App {
 
   // ---------- actions ----------
   async loadSample(id: string) {
-    const res = await fetch(`samples/${id}.cif`);
-    if (!res.ok) return this.showError(`Sample ${id} not found.`);
-    await this.loadText(await res.text(), `${id}.cif`);
+    // the sample shipped with the app; a standalone page opened from disk has none, so it asks RCSB PDB instead
+    let text: string | null = null;
+    if (location.protocol !== 'file:') {
+      try {
+        const res = await fetch(`samples/${id}.cif`);
+        if (res.ok) text = await res.text();
+      } catch { /* no local samples */ }
+    }
+    if (text === null) {
+      try {
+        const res = await fetch(`https://files.rcsb.org/download/${id}.cif`);
+        if (res.ok) text = await res.text();
+      } catch { /* offline */ }
+    }
+    if (text === null) return this.showError(`Sample ${id} could not be loaded (no internet?). Open your own .pdb or .cif file instead.`);
+    await this.loadText(text, `${id}.cif`);
     this.isSample = true;
     this.els.hint.classList.remove('hidden');
   }

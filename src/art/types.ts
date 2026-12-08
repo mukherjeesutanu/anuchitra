@@ -66,7 +66,7 @@ export interface ArtStyle {
    * `rows` is the number of text rows over the image height; `blend` gives the horizontal positions
    * (fractions of the image width) where the hand-over from text (left) to ribbon (right) starts and ends.
    */
-  ascii?: { rows: number; blend: [number, number] };
+  ascii?: { rows: number; blend: [number, number]; /** what the text is made of: the brightness ramp (default), binary digits, or each residue's one-letter code */ glyphs?: 'ramp' | 'binary' | 'sequence' };
   /**
    * Translucent body (frosted glass, jelly): the composite pass measures how thick the front lobe is along the
    * view ray and makes it only that opaque; the next lobe behind shows through it, and where nothing lies

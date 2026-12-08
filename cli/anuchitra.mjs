@@ -24,7 +24,8 @@ ${b('Quick start')}
   anuchitra myprotein.pdb tagore --art art mode: simplified, reshaped forms
   anuchitra 4hhb all                   every style, plus a comparison sheet
   anuchitra styles                     list the styles
-  anuchitra app                        open the interactive app in your browser
+  anuchitra                            open the app in your browser, every option on screen
+  anuchitra app                        the same
 
 ${b('Usage')}
   anuchitra <file | PDB ID> [style ...] [options]
@@ -50,10 +51,13 @@ Style names are forgiving: 'Raza', 'sher-gil', 'tagore', 'jamini' and 'doodle' a
 const GROUPS = [
   ['Scientific', ['normal']],
   ['Modern masters', ['jaminiroy', 'ray', 'nandalal', 'abanindranath', 'rabindranath', 'rabindranathdoodle', 'raza', 'shergil']],
-  ['Classical & court', ['ajanta', 'keralamural', 'mughal', 'pahari', 'tanjore', 'thangka', 'pichwai']],
-  ['Folk & narrative', ['madhubani', 'pattachitra', 'kalighat', 'phad', 'cheriyal', 'kalamkari']],
+  ['Ancient & early', ['bhimbetka', 'harappa', 'ajanta', 'pala', 'jainmanuscript']],
+  ['Classical & court', ['keralamural', 'mughal', 'pahari', 'tanjore', 'thangka', 'pichwai']],
+  ['Folk & narrative', ['madhubani', 'pattachitra', 'kalighat', 'phad', 'cheriyal', 'kalamkari', 'tholubommalata']],
   ['Tribal & ritual', ['warli', 'gond', 'bhil', 'sohrai', 'kolam']],
   ['Crafts & popular', ['kantha', 'bidri', 'lippan', 'bollywood']],
+  ['Media', ['crayon', 'watercolour']],
+  ['Text', ['binaryfold', 'sequencefold']],
 ];
 const ALIASES = {
   scientific: 'normal', science: 'normal', richardson: 'normal', ribbon: 'normal',
@@ -65,6 +69,12 @@ const ALIASES = {
   mithila: 'madhubani', patachitra: 'pattachitra', kalighatpat: 'kalighat', pat: 'kalighat',
   kerala: 'keralamural', mural: 'keralamural', thanjavur: 'tanjore', paubha: 'thangka', kangra: 'pahari',
   sohraikhovar: 'sohrai', khovar: 'sohrai', rangoli: 'kolam', poster: 'bollywood',
+  rockart: 'bhimbetka', rock: 'bhimbetka', cave: 'bhimbetka', prehistoric: 'bhimbetka',
+  indus: 'harappa', harappan: 'harappa', mohenjodaro: 'harappa', induspottery: 'harappa',
+  palmleaf: 'pala', palmanuscript: 'pala', jain: 'jainmanuscript', kalpasutra: 'jainmanuscript', westernindian: 'jainmanuscript',
+  tholu: 'tholubommalata', bommalata: 'tholubommalata', shadowpuppet: 'tholubommalata', shadowpuppets: 'tholubommalata', puppet: 'tholubommalata', leatherpuppet: 'tholubommalata', ramayana: 'tholubommalata',
+  watercolor: 'watercolour', crayons: 'crayon', wax: 'crayon', waxcrayon: 'crayon',
+  binary: 'binaryfold', bits: 'binaryfold', sequence: 'sequencefold', seq: 'sequencefold', letters: 'sequencefold', onelettercode: 'sequencefold',
 };
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 function lev(a, b) {
@@ -391,7 +401,12 @@ async function main() {
   QUIET = !!args.quiet || !!args.json;
   if (args.version) return console.log(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version);
   const [cmd, ...rest] = args._;
-  if (!cmd || args.help) return console.log(USAGE);
+  if (args.help) return console.log(USAGE);
+  if (!cmd) {
+    // no arguments: the friendliest thing is the app itself, with every option on screen
+    console.log(dim(`(for the command line, run ${b('anuchitra --help')})`));
+    return openAppCmd();
+  }
   if (cmd === 'styles' || cmd === 'list') return listStyles(args);
   if (cmd === 'app' || cmd === 'open') return openAppCmd();
   // old form: anuchitra render <file> --style x   |   anuchitra gallery <file> [--styles a,b]

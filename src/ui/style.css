@@ -1,4 +1,4 @@
-/* One white sheet: the picture fills the window; a quiet dock below it chooses the style. Everything else lives in one drawer.
+/* One white sheet: the picture fills the window beside one side panel that holds every option.
    The look is deliberately single (light): the artwork is always on white paper, and the tool is part of that sheet. */
 :root {
   --ink: #1d1d1f;          /* text, the one primary button */
@@ -21,7 +21,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
-#app { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+#app { display: grid; grid-template-columns: var(--left, 360px) minmax(0, 1fr) var(--right, 280px); grid-template-rows: minmax(0, 1fr); height: 100%; }
+#app.fold-left { --left: 0px; }
+#app.fold-right { --right: 0px; }
+#app.fold-left .side:not(.opts), #app.fold-right .opts { visibility: hidden; }
 main { position: relative; overflow: hidden; background: var(--paper); min-width: 0; min-height: 0; }
 canvas#view { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 h1 { font-size: 15px; letter-spacing: -0.01em; margin: 0; font-weight: 600; }
@@ -71,15 +74,29 @@ input[type='checkbox'] { accent-color: var(--ink); padding: 0; }
   background: rgba(255, 255, 255, 0.9); pointer-events: none;
 }
 
-/* dock: at most one control for the current style, the style row, and the mode switch on the bottom row */
-.dock {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0;
-  padding-block: 4px calc(12px + env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+/* side panel: every option, top to bottom in the order one uses them */
+.side {
+  grid-column: 1; grid-row: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; background: var(--paper);
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 22px;
+  padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: 16px;
 }
-.context { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; }
+main { grid-column: 2; grid-row: 1; }
+.opts { grid-column: 3; border-right: 0; border-left: 1px solid var(--line); padding-left: 16px; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.more summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+.more .info { margin-top: 6px; }
+.side header { display: flex; align-items: baseline; gap: 10px; }
+.side header h1 { font-size: 18px; }
+.side header .sub { font-size: 12px; color: var(--muted); }
+.side section { display: flex; flex-direction: column; gap: 10px; }
+.side select { max-width: 100%; min-width: 0; }
+.side input:not([type]), .side input[type='search'], .side input[type='number'] { border-radius: 10px; }
+.find { width: 100%; padding: 8px 12px; }
+.wide { width: 100%; padding-block: 10px; }
+.context { display: flex; flex-direction: column; gap: 10px; }
 .context:not(:has(.ctl:not(.hidden))) { display: none; }
-.ctl { display: flex; gap: 10px; align-items: center; }
+.ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .swatches { display: flex; gap: 8px; }
 .swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
 .swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
@@ -87,41 +104,38 @@ input[type='checkbox'] { accent-color: var(--ink); padding: 0; }
 .note { font-size: 12px; color: var(--muted); min-width: 92px; }
 .technique { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
 .warn { font-size: 12px; color: var(--warn-ink); margin: 0; line-height: 1.4; }
-.bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; max-width: 100%; min-width: 0; }
 .mode { display: flex; flex: none; background: var(--field); border-radius: 999px; padding: 3px; }
 .mode button { background: none; padding: 5px 14px; color: var(--muted); }
 .mode button[aria-pressed='true'] { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .mode button.none[aria-pressed='false'] { opacity: 0.45; }
-.targets { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.targets { max-width: 100%; overflow-x: auto; scrollbar-width: none; align-self: flex-start; }
 .targets::-webkit-scrollbar { display: none; }
 .targets button { flex: none; padding-inline: 11px; }
-.styles {
-  display: flex; gap: 2px; overflow-x: auto; min-width: 0; max-width: 100%; scrollbar-width: none; padding: 3px 18px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+/* style picker: small pictures in groups */
+.styles { display: flex; flex-direction: column; gap: 14px; }
+.group h3 { font-size: 12px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 4px; border-radius: 10px;
+  background: none; text-align: left; min-width: 0;
 }
-.styles::-webkit-scrollbar { display: none; }
-.styles button { flex: none; background: none; color: var(--muted); padding: 6px 11px; white-space: nowrap; }
-.styles button:hover { color: var(--ink); background: none; }
-.styles button[aria-pressed='true'] { color: var(--ink); font-weight: 600; background: var(--field); }
-
-/* drawer: everything that is not choosing a style or exporting */
-.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.12); z-index: 5; }
-.drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(340px, 100%); z-index: 6; background: var(--paper);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.10); overflow-y: auto;
-  display: flex; flex-direction: column; gap: 26px;
-  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
-  padding-left: 22px; padding-right: max(18px, env(safe-area-inset-right, 0px));
-  transform: translateX(105%); visibility: hidden; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.28s;
-}
-.drawer.open { transform: none; visibility: visible; }
-.drawer header { display: flex; justify-content: space-between; align-items: center; }
-.drawer section { display: flex; flex-direction: column; gap: 10px; }
-.drawer select { max-width: 100%; min-width: 0; }
+.card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; display: block; background: var(--field); border: 1px solid var(--line); }
+.card img.none { visibility: hidden; }
+.card span { font-size: 11px; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card:hover { background: var(--field); }
+.card:hover span { color: var(--ink); }
+.card[aria-pressed='true'] { background: var(--field); box-shadow: 0 0 0 2px var(--ink); }
+.card[aria-pressed='true'] span { color: var(--ink); font-weight: 600; }
 .info { font-size: 12px; color: var(--muted); line-height: 1.6; word-break: break-word; }
 .info b { color: var(--ink); font-weight: 500; }
 .info .warn { text-align: left; margin-top: 6px; }
+@media (max-width: 1000px) {
+  #app { grid-template-columns: minmax(0, 1fr); }
+  main { grid-column: 1; }
+  .side { position: fixed; inset: 0 auto 0 0; width: min(360px, 92vw); z-index: 6; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.12); }
+  .opts { inset: 0 0 0 auto; width: min(300px, 92vw); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12); }
+  #app.fold-left .side:not(.opts), #app.fold-right .opts { display: none; }
+}
 
 .gallery, .exportbox {
   position: fixed; inset: 0; background: var(--overlay); z-index: 10;
@@ -162,3 +176,6 @@ input[type='checkbox'] { accent-color: var(--ink); padding: 0; }
 .light { flex-wrap: nowrap; }
 .light input[type='range'] { flex: 1; min-width: 0; width: auto; }
 #sunBtn[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+
+.chainlbl:has(+ .targets.hidden) { display: none; }
+.context { align-items: flex-start; }

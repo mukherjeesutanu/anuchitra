@@ -495,11 +495,20 @@ uniform float uGlyphRange;
 uniform vec2 uCell;          // cell size in uv
 uniform float uPxCell;       // one output pixel in cell heights
 uniform vec2 uBlend;
+uniform float uGlyphMode;    // 0 brightness ramp, 1 binary digits, 2 one-letter residue codes
+uniform float uRampN;        // glyphs in the brightness ramp (start of the atlas)
+uniform float uBinBase;      // atlas index of '0' ('1' follows)
+uniform sampler2D tSeq;      // atlas index of each residue's letter (R8, value * 255), rows of uSeqW residues
+uniform float uSeqW;
+uniform float uSeqN;         // residues in tSeq
+uniform float uTextSeed;
 out vec4 outColor;
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
-void tap(vec2 q, inout vec3 acc, inout float cov){
-  float on = step(1e-4, texture(tSurf, q).w);
+void tap(vec2 q, inout vec3 acc, inout float cov, inout float res){
+  vec4 sf = texture(tSurf, q);
+  float on = step(1e-4, sf.w);
   acc += texture(tSrc, q).rgb * on;
+  if (on > 0.5 && res < 0.0) res = sf.x;
   cov += on;
 }
 void main(){
@@ -518,16 +527,24 @@ void main(){
   float isText = step(hash12(cell + 17.0), f * 1.04) * step(0.001, f);
   // what the picture shows under this cell: five taps, only those on the protein count
   vec3 acc = vec3(0.0);
-  float cov = 0.0;
-  tap(cuv, acc, cov);
-  tap(cuv + vec2( 0.3,  0.3) * uCell, acc, cov);
-  tap(cuv + vec2(-0.3,  0.3) * uCell, acc, cov);
-  tap(cuv + vec2( 0.3, -0.3) * uCell, acc, cov);
-  tap(cuv + vec2(-0.3, -0.3) * uCell, acc, cov);
+  float cov = 0.0, res = -1.0;
+  tap(cuv, acc, cov, res);
+  tap(cuv + vec2( 0.3,  0.3) * uCell, acc, cov, res);
+  tap(cuv + vec2(-0.3,  0.3) * uCell, acc, cov, res);
+  tap(cuv + vec2( 0.3, -0.3) * uCell, acc, cov, res);
+  tap(cuv + vec2(-0.3, -0.3) * uCell, acc, cov, res);
   vec3 cc = acc / max(cov, 1.0);
   float lum = dot(cc, vec3(0.299, 0.587, 0.114));
   float v = clamp(0.30 + 1.25 * (0.75 - lum), 0.0, 1.0) * (0.45 + 0.55 * f);
-  float idx = clamp(floor(v * uGlyphN + 0.5), 1.0, uGlyphN) - 1.0;
+  float idx = clamp(floor(v * uRampN + 0.5), 1.0, uRampN) - 1.0;
+  if (uGlyphMode > 1.5) {
+    // the one-letter code of the residue under the cell (the centre decides when it is covered)
+    float r = clamp(floor(res + 0.5), 0.0, max(uSeqN - 1.0, 0.0));
+    idx = floor(texelFetch(tSeq, ivec2(int(mod(r, uSeqW)), int(floor(r / uSeqW))), 0).r * 255.0 + 0.5);
+  } else if (uGlyphMode > 0.5) {
+    // binary digits: darker cells hold more ones; a fixed per-cell draw keeps the digits still
+    idx = uBinBase + step(hash12(cell * 1.37 + uTextSeed), clamp(0.15 + 0.85 * v, 0.0, 1.0));
+  }
   float val = texture(tGlyph, vec2((idx + clamp(loc.x, 0.02, 0.98)) / uGlyphN, loc.y)).r;
   float sd = (0.5 - val) * 2.0 * uGlyphRange;
   float inkA = clamp(0.5 - sd / max(uPxCell, 1e-5), 0.0, 1.0) * step(0.5, cov);

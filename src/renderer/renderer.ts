@@ -9,10 +9,10 @@ import { faceAnchors } from '../geometry/faces';
 import { buildSurface } from '../geometry/surface';
 import { principalFrame, ViewFrame } from '../geometry/frame';
 import type { ArtStyle } from '../art/types';
-import { buildGlyphAtlas, GLYPH_ASPECT, GLYPH_RANGE } from '../art/asciifold/glyphs';
+import { buildGlyphAtlas, GLYPH_ASPECT, GLYPH_RANGE, GLYPH_RAMP, GLYPH_BINARY_BASE, residueGlyph } from '../art/asciifold/glyphs';
 import { ASCII_FRAG, COMPOSITE_FRAG, DEPTH_FRAG, DOWNSAMPLE_FRAG, FULLSCREEN_VERT, GBUFFER_VERT, gbufferFrag } from './shaders';
 
-export const RENDERER_VERSION = '0.1.0';
+export const RENDERER_VERSION = '0.2.0';
 
 export interface CameraState {
   position: [number, number, number];
@@ -201,6 +201,8 @@ export class MolartRenderer {
         tSrc: { value: null }, uSrcTexel: { value: new THREE.Vector2() }, tSurf: { value: null },
         tGlyph: { value: glyphTex }, uGlyphN: { value: atlas.count }, uGlyphRange: { value: GLYPH_RANGE },
         uCell: { value: new THREE.Vector2() }, uPxCell: { value: 0 }, uBlend: { value: new THREE.Vector2() },
+        uGlyphMode: { value: 0 }, uRampN: { value: GLYPH_RAMP.length }, uBinBase: { value: GLYPH_BINARY_BASE },
+        tSeq: { value: null }, uSeqW: { value: 1 }, uSeqN: { value: 0 }, uTextSeed: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -261,11 +263,27 @@ export class MolartRenderer {
     for (const g of this.geomCache.values()) g.dispose();
     this.geomCache.clear();
     this.structure = s;
+    this.buildSeqTexture(s);
     this.chainStyles.clear();
     this.chainArt.clear();
     this.frame = principalFrame(s);
     this.resetCamera();
     this.updateMesh();
+  }
+
+  /** Atlas index of each residue's one-letter code, for the Sequence Fold text pass (rows of up to 2048). */
+  private buildSeqTexture(s: Structure) {
+    const n = Math.max(1, s.residues.length), w = Math.min(n, 2048), h = Math.ceil(n / w);
+    const data = new Uint8Array(w * h);
+    s.residues.forEach((r, i) => { data[i] = residueGlyph(r.name); });
+    const old = this.asciiMat.uniforms.tSeq.value as THREE.DataTexture | null;
+    old?.dispose();
+    const tex = new THREE.DataTexture(data, w, h, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.minFilter = tex.magFilter = THREE.NearestFilter;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+    const u = this.asciiMat.uniforms;
+    u.tSeq.value = tex; u.uSeqW.value = w; u.uSeqN.value = s.residues.length;
   }
 
   setStyle(style: ArtStyle, params?: Partial<RenderParams>) {
@@ -883,6 +901,8 @@ export class MolartRenderer {
         a.tSurf.value = this.gbuf!.textures[1];
         a.uCell.value.set((GLYPH_ASPECT * h) / (ascii.rows * w), 1 / ascii.rows);
         a.uPxCell.value = ascii.rows / (multi ? gh : h);
+        a.uGlyphMode.value = ascii.glyphs === 'sequence' ? 2 : ascii.glyphs === 'binary' ? 1 : 0;
+        a.uTextSeed.value = (seedFor(this.structure!.id, this.params.seed) % 997) * 0.731;
         const amt = this.params.ascii;
         if (typeof amt === 'number' && Number.isFinite(amt)) {
           // the hand-over band (0.55 of the width) slides across the picture: 0 = nothing is text, 1 = everything

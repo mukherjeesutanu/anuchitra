@@ -52,6 +52,15 @@ import { rabindranathStyle } from './rabindranath';
 import { rabindranathDoodleStyle } from './rabindranathdoodle';
 import { razaStyle } from './raza';
 import { sherGilStyle } from './shergil';
+import { binaryFoldStyle } from './binaryfold';
+import { sequenceFoldStyle } from './sequencefold';
+import { crayonStyle } from './crayon';
+import { watercolourStyle } from './watercolour';
+import { bhimbetkaStyle } from './bhimbetka';
+import { harappaStyle } from './harappa';
+import { palaStyle } from './pala';
+import { jainManuscriptStyle } from './jainmanuscript';
+import { tholuBommalataStyle } from './tholubommalata';
 
 /** Style registry. To add a style: create src/art/<name>/index.ts exporting an ArtStyle and register it here. */
 // Anuchitra styles first. The molart styles stay in the tree (as templates) but are not registered.
@@ -59,9 +68,24 @@ const styles: ArtStyle[] = [
   normalStyle, jaminiRoyStyle, rayStyle, nandalalStyle, abanindranathStyle, rabindranathStyle, rabindranathDoodleStyle, razaStyle, sherGilStyle,
   warliStyle, madhubaniStyle, pattachitraStyle, kalighatStyle, phadStyle, cheriyalStyle, kalamkariStyle, mughalStyle, pahariStyle, tanjoreStyle, keralaMuralStyle, thangkaStyle, bollywoodStyle, bidriStyle, kanthaStyle, ajantaStyle, pichwaiStyle,
   gondStyle, bhilStyle, sohraiStyle, lippanStyle, kolamStyle,
+  bhimbetkaStyle, harappaStyle, palaStyle, jainManuscriptStyle, tholuBommalataStyle,
+  crayonStyle, watercolourStyle, binaryFoldStyle, sequenceFoldStyle,
 ];
 // Unregistered (not Indian): truck art (Pakistan), rickshaw art (Bangladesh). Source kept as templates.
 void [truckArtStyle, rickshawStyle, schieleStyle, picassoStyle, klimtStyle, vanGoghStyle, daliStyle, monetStyle, hokusaiStyle, okeeffeStyle, warholStyle, pollockStyle, kandinskyStyle, matisseStyle, mondrianStyle, sumieStyle, davinciStyle, glassStyle, asciiFoldStyle, toonStyle, surfaceStyle, frostedStyle];
+
+/** Style groups, in the order the app and the command line list them. */
+export const STYLE_GROUPS: [string, string[]][] = [
+  ['Scientific', ['normal']],
+  ['Modern masters', ['jaminiroy', 'ray', 'nandalal', 'abanindranath', 'rabindranath', 'rabindranathdoodle', 'raza', 'shergil']],
+  ['Ancient & early', ['bhimbetka', 'harappa', 'ajanta', 'pala', 'jainmanuscript']],
+  ['Classical & court', ['keralamural', 'mughal', 'pahari', 'tanjore', 'thangka', 'pichwai']],
+  ['Folk & narrative', ['madhubani', 'pattachitra', 'kalighat', 'phad', 'cheriyal', 'kalamkari', 'tholubommalata']],
+  ['Tribal & ritual', ['warli', 'gond', 'bhil', 'sohrai', 'kolam']],
+  ['Crafts & popular', ['kantha', 'bidri', 'lippan', 'bollywood']],
+  ['Media', ['crayon', 'watercolour']],
+  ['Text', ['binaryfold', 'sequencefold']],
+];
 
 export function registerStyle(s: ArtStyle) {
   const i = styles.findIndex((x) => x.id === s.id);
