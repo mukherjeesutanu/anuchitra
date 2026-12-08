@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kanada CLI — renders through the same browser renderer as the app (headless Chrome), so CLI output
+// Anuchitra CLI — renders through the same browser renderer as the app (headless Chrome), so CLI output
 // matches the interactive viewer. Local structure files are read on this machine and passed into the
 // page; a PDB ID is downloaded from RCSB once and cached. Built on the molart engine (MIT).
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -10,24 +10,24 @@ import { execSync, spawn } from 'node:child_process';
 import { launch, openApp, serveStatic } from './browser.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'kanada', 'pdb');
+const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'anuchitra', 'pdb');
 const tty = process.stdout.isTTY && !process.env.NO_COLOR;
 const b = (s) => (tty ? `\x1b[1m${s}\x1b[0m` : s);
 const dim = (s) => (tty ? `\x1b[2m${s}\x1b[0m` : s);
 
-const USAGE = `${b('kanada')} — protein structures painted in the manner of Indian artists ${dim('(built on molart)')}
+const USAGE = `${b('anuchitra')} — protein structures painted in the manner of Indian artists ${dim('(built on molart)')}
 
 ${b('Quick start')}
-  kanada 1ubq                       paint PDB entry 1UBQ (downloaded once) in the default style
-  kanada 1ubq raza                  ... in S. H. Raza's style  → 1ubq_raza.png
-  kanada 1ubq raza gond warli       several styles at once, one picture each
-  kanada myprotein.pdb tagore --art art mode: simplified, reshaped forms
-  kanada 4hhb all                   every style, plus a comparison sheet
-  kanada styles                     list the styles
-  kanada app                        open the interactive app in your browser
+  anuchitra 1ubq                       paint PDB entry 1UBQ (downloaded once) in the default style
+  anuchitra 1ubq raza                  ... in S. H. Raza's style  → 1ubq_raza.png
+  anuchitra 1ubq raza gond warli       several styles at once, one picture each
+  anuchitra myprotein.pdb tagore --art art mode: simplified, reshaped forms
+  anuchitra 4hhb all                   every style, plus a comparison sheet
+  anuchitra styles                     list the styles
+  anuchitra app                        open the interactive app in your browser
 
 ${b('Usage')}
-  kanada <file | PDB ID> [style ...] [options]
+  anuchitra <file | PDB ID> [style ...] [options]
 
 ${b('Options')}
   --art                 art mode (styles draw simplified or reshaped forms instead of the true ribbon)
@@ -156,7 +156,7 @@ const int = (v, name, lo, hi) => {
 };
 function unknownStyleMsg(q, styles) {
   const s = suggest(q, styles);
-  return `There is no style called "${q}".${s.length ? ` Did you mean ${s.map((x) => b(x)).join(' or ')}?` : ''} Run ${b('kanada styles')} to see them all.`;
+  return `There is no style called "${q}".${s.length ? ` Did you mean ${s.map((x) => b(x)).join(' or ')}?` : ''} Run ${b('anuchitra styles')} to see them all.`;
 }
 
 // ---- input: a file, a bundled sample, or a PDB ID ----------------------------------------------------------
@@ -192,7 +192,7 @@ async function resolveInput(q) {
 
 // ---- browser plumbing ----------------------------------------------------------------------------------------
 let QUIET = false;
-const note = (m) => { if (!QUIET) console.error(dim('kanada: ' + m)); };
+const note = (m) => { if (!QUIET) console.error(dim('anuchitra: ' + m)); };
 
 function newestMtime(dir) {
   let t = 0;
@@ -233,28 +233,28 @@ async function withPage(fn) {
 
 async function prepare(page, args, file) {
   const text = readFileSync(file, 'utf8');
-  const info = await page.evaluate(([t, n]) => window.kanada.loadText(t, n), [text, basename(file)]);
+  const info = await page.evaluate(([t, n]) => window.anuchitra.loadText(t, n), [text, basename(file)]);
   if (!info) throw new Error(`Could not read a structure from ${file}.`);
   await page.evaluate(([seed, deform]) => {
-    window.kanada.setSeed(seed);
-    window.kanada.setDeform(deform);
+    window.anuchitra.setSeed(seed);
+    window.anuchitra.setDeform(deform);
   }, [int(args.seed ?? '42', '--seed', 0, 2 ** 31), parseFloat(args.deform ?? '0')]);
-  if (args['no-faces']) await page.evaluate(() => window.kanada.setFaces(false));
-  await page.evaluate((on) => window.kanada.setArtMode(on), !!args.art);
+  if (args['no-faces']) await page.evaluate(() => window.anuchitra.setFaces(false));
+  await page.evaluate((on) => window.anuchitra.setArtMode(on), !!args.art);
   if (args.ascii !== undefined) {
     const v = parseFloat(args.ascii);
     if (!(v >= 0 && v <= 1)) throw new Error(`--ascii expects a number from 0 to 1 (got "${args.ascii}")`);
-    await page.evaluate((x) => window.kanada.setAsciiAmount(x), v);
+    await page.evaluate((x) => window.anuchitra.setAsciiAmount(x), v);
   }
   const bg = parseBg(args.bg);
-  if (bg || args.plain) await page.evaluate(([c, p]) => window.kanada.setGround(c, p), [bg, !!args.plain]);
+  if (bg || args.plain) await page.evaluate(([c, p]) => window.anuchitra.setGround(c, p), [bg, !!args.plain]);
   if (args.chains) {
     const want = String(args.chains).split(',');
     const bad = want.filter((c) => !info.chains.includes(c));
     if (bad.length) throw new Error(`--chains: no chain ${bad.join(', ')} in ${info.id} (chains: ${info.chains.join(', ')})`);
-    await page.evaluate((c) => window.kanada.frameChains(c), want);
-  } else await page.evaluate(() => window.kanada.resetCamera());
-  if (args.camera) await page.evaluate((c) => window.kanada.setCamera(c), JSON.parse(readFileSync(args.camera, 'utf8')));
+    await page.evaluate((c) => window.anuchitra.frameChains(c), want);
+  } else await page.evaluate(() => window.anuchitra.resetCamera());
+  if (args.camera) await page.evaluate((c) => window.anuchitra.setCamera(c), JSON.parse(readFileSync(args.camera, 'utf8')));
   return info;
 }
 
@@ -269,7 +269,7 @@ function outPath(args, id, style, many) {
 }
 
 async function comparisonSheet(page, tiles, size) {
-  const labels = await page.evaluate(() => Object.fromEntries(window.kanada.styles().map((s) => [s.id, s.label])));
+  const labels = await page.evaluate(() => Object.fromEntries(window.anuchitra.styles().map((s) => [s.id, s.label])));
   const b64 = await page.evaluate(
     async ([tiles, size, labels]) => {
       const cols = Math.min(4, tiles.length), rows = Math.ceil(tiles.length / cols), lab = Math.round(size * 0.07);
@@ -299,7 +299,7 @@ async function comparisonSheet(page, tiles, size) {
 
 // ---- commands --------------------------------------------------------------------------------------------------
 async function listStyles(args) {
-  const styles = await withPage((page) => page.evaluate(() => window.kanada.styles()));
+  const styles = await withPage((page) => page.evaluate(() => window.anuchitra.styles()));
   if (args.json) return console.log(JSON.stringify(styles, null, 2));
   const byId = Object.fromEntries(styles.map((s) => [s.id, s]));
   const seen = new Set();
@@ -318,12 +318,12 @@ async function listStyles(args) {
   }
   const rest = styles.filter((s) => !seen.has(s.id));
   if (rest.length) { console.log('\n' + b('Other')); rest.forEach(line); }
-  console.log(`\n${styles.length} styles. Example: ${b('kanada 1ubq raza')}   ·   all of them: ${b('kanada 1ubq all')}`);
+  console.log(`\n${styles.length} styles. Example: ${b('anuchitra 1ubq raza')}   ·   all of them: ${b('anuchitra 1ubq all')}`);
 }
 
 async function openAppCmd() {
   const server = await serveStatic(ensureBuilt());
-  console.log(`Kanada is running at ${b(server.url)}  ${dim('(Ctrl+C to stop)')}`);
+  console.log(`Anuchitra is running at ${b(server.url)}  ${dim('(Ctrl+C to stop)')}`);
   const [cmd, argv] = process.platform === 'darwin' ? ['open', [server.url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', server.url]] : ['xdg-open', [server.url]];
   try { spawn(cmd, argv, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch { /* print the URL only */ }
   await new Promise(() => {});
@@ -334,7 +334,7 @@ async function paint(args, input, styleWords) {
   const { file, id: fileId } = await resolveInput(input);
   const results = [];
   await withPage(async (page, errors) => {
-    const styles = await page.evaluate(() => window.kanada.styles());
+    const styles = await page.evaluate(() => window.anuchitra.styles());
     let ids = [];
     let all = false;
     for (const w of styleWords) {
@@ -361,10 +361,10 @@ async function paint(args, input, styleWords) {
     const tiles = [];
     for (const [i, sid] of ids.entries()) {
       const t1 = Date.now();
-      await page.evaluate((s) => window.kanada.setStyle(s), sid);
-      if (chainStyles) await page.evaluate((m) => window.kanada.setChainStyles(m), chainStyles);
-      if (args.colors) await page.evaluate((c) => window.kanada.setColors(c[0], c[1]), parseColors(args.colors));
-      const b64 = await page.evaluate(([w, h]) => window.kanada.exportPNGBase64(w, h), [W, H]);
+      await page.evaluate((s) => window.anuchitra.setStyle(s), sid);
+      if (chainStyles) await page.evaluate((m) => window.anuchitra.setChainStyles(m), chainStyles);
+      if (args.colors) await page.evaluate((c) => window.anuchitra.setColors(c[0], c[1]), parseColors(args.colors));
+      const b64 = await page.evaluate(([w, h]) => window.anuchitra.exportPNGBase64(w, h), [W, H]);
       const out = outPath(args, id, sid, ids.length > 1);
       mkdirSync(dirname(resolve(out)), { recursive: true });
       writeFileSync(out, Buffer.from(b64, 'base64'));
@@ -379,9 +379,9 @@ async function paint(args, input, styleWords) {
       if (!args.json && !QUIET) console.log(`comparison sheet → ${b(sheet)}`);
     }
     if (errors.length) throw new Error('The renderer reported errors:\n' + errors.join('\n'));
-    const cam = await page.evaluate(() => window.kanada.getCamera());
+    const cam = await page.evaluate(() => window.anuchitra.getCamera());
     if (args.json) console.log(JSON.stringify({ structure: id, file, fingerprint: info.fingerprint, seed: parseInt(args.seed ?? '42', 10), camera: cam, results }, null, 2));
-    else if (defaulted && !QUIET) console.log(dim(`tip: add a style name, e.g. kanada ${input} raza  —  see them all with: kanada styles`));
+    else if (defaulted && !QUIET) console.log(dim(`tip: add a style name, e.g. anuchitra ${input} raza  —  see them all with: anuchitra styles`));
   });
   note(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
@@ -394,17 +394,17 @@ async function main() {
   if (!cmd || args.help) return console.log(USAGE);
   if (cmd === 'styles' || cmd === 'list') return listStyles(args);
   if (cmd === 'app' || cmd === 'open') return openAppCmd();
-  // old form: kanada render <file> --style x   |   kanada gallery <file> [--styles a,b]
+  // old form: anuchitra render <file> --style x   |   anuchitra gallery <file> [--styles a,b]
   if (cmd === 'render') return paint(args, rest[0] ?? '', [...rest.slice(1), ...(args._style ?? [])]);
   if (cmd === 'gallery') return paint({ ...args, size: args.size ?? '1024' }, rest[0] ?? '', args._style ?? ['all']);
   if (cmd === 'help') return console.log(USAGE);
-  // kanada <input> [styles...]   (also tolerates the style first: kanada raza 1ubq)
+  // anuchitra <input> [styles...]   (also tolerates the style first: anuchitra raza 1ubq)
   let input = cmd, words = rest;
   if (!existsSync(cmd) && rest.length === 1 && !/^[0-9][a-z0-9]{3}$/i.test(cmd) && (existsSync(rest[0]) || /^[0-9][a-z0-9]{3}$/i.test(rest[0]))) [input, words] = [rest[0], [cmd]];
   return paint(args, input, [...words, ...(args._style ?? [])]);
 }
 
 main().catch((e) => {
-  console.error(`${tty ? '\x1b[31m' : ''}kanada:${tty ? '\x1b[0m' : ''} ${e.message}`);
+  console.error(`${tty ? '\x1b[31m' : ''}anuchitra:${tty ? '\x1b[0m' : ''} ${e.message}`);
   process.exit(1);
 });

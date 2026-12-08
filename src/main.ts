@@ -85,4 +85,4 @@ const api = {
   },
   ready: () => !!app.structure,
 };
-(window as unknown as { kanada: typeof api }).kanada = api;
+(window as unknown as { anuchitra: typeof api }).anuchitra = api;

@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/readme/hero.jpg" alt="Five structures painted in five Indian traditions" width="100%"></p>
 
-<h1 align="center">Kanada</h1>
+<h1 align="center">Anuchitra</h1>
 
 <p align="center"><b>Real protein, DNA and RNA structures, painted in the manner of Indian artists.</b><br>
 31 styles · one command · coordinates never change</p>
@@ -10,28 +10,28 @@ haemoglobin as a Pichwai, B-DNA as Madhubani, CheY as Gond.</sub></p>
 
 ---
 
-Kanada turns any structure from the PDB, or your own `.pdb` / `.cif` file, into a picture in the visual
+Anuchitra turns any structure from the PDB, or your own `.pdb` / `.cif` file, into a picture in the visual
 language of an Indian painter or tradition, from Jamini Roy and Rabindranath Tagore's doodles to Warli, Gond,
 Kalighat and Tanjore. Each style still draws the real fold: helices, strands and loops stay where the coordinates
 put them, so the pictures are good for covers, posters, talks and teaching, not just decoration.
 
-It is named after **Kaṇāda** (कणाद), the sage of the Vaiśeṣika school who taught that everything is made of
-*paramāṇu*, indivisible atoms, which join into larger and larger compounds.
+The name is Sanskrit: **Anuchitra** (अणुचित्र), from *aṇu* (अणु), "atom, minute particle", and *citra* (चित्र),
+"picture": a picture made of atoms.
 
 ## Quick start
 
 ```bash
-kanada 1ubq raza                    # PDB entry 1UBQ in S. H. Raza's style  → 1ubq_raza.png
-kanada myprotein.pdb tagore --art   # your own file, art mode
-kanada 4hhb all                     # every style, plus a comparison sheet
+anuchitra 1ubq raza                    # PDB entry 1UBQ in S. H. Raza's style  → 1ubq_raza.png
+anuchitra myprotein.pdb tagore --art   # your own file, art mode
+anuchitra 4hhb all                     # every style, plus a comparison sheet
 ```
 
-See [Install](#install) to get the `kanada` command.
+See [Install](#install) to get the `anuchitra` command.
 
 ## Gallery
 
-All pictures below are ubiquitin ([1UBQ](https://www.rcsb.org/structure/1UBQ)) with the same camera, made with `kanada 1ubq all`
-and `kanada 1ubq all --art`.
+All pictures below are ubiquitin ([1UBQ](https://www.rcsb.org/structure/1UBQ)) with the same camera, made with `anuchitra 1ubq all`
+and `anuchitra 1ubq all --art`.
 
 ### Scientific
 
@@ -144,9 +144,9 @@ Each style paints on its own ground (lime wash, handmade paper, cloth, mud wall)
 the texture, or make it flat for figures:
 
 ```bash
-kanada 1ubq jaminiroy                      # the style's own ground (left)
-kanada 1ubq jaminiroy --bg midnight        # any colour name or hex, texture kept (middle)
-kanada 1ubq jaminiroy --bg white --plain   # flat white, for papers and slides (right)
+anuchitra 1ubq jaminiroy                      # the style's own ground (left)
+anuchitra 1ubq jaminiroy --bg midnight        # any colour name or hex, texture kept (middle)
+anuchitra 1ubq jaminiroy --bg white --plain   # flat white, for papers and slides (right)
 ```
 
 ## A different tradition on each chain
@@ -154,23 +154,23 @@ kanada 1ubq jaminiroy --bg white --plain   # flat white, for papers and slides (
 <p align="center"><img src="docs/readme/chains.jpg" width="55%" alt="Haemoglobin with Warli, Pattachitra, Tanjore and Kantha on its four chains"></p>
 
 ```bash
-kanada 4hhb madhubani --chain-styles A=warli,B=pattachitra,C=tanjore,D=kantha
+anuchitra 4hhb madhubani --chain-styles A=warli,B=pattachitra,C=tanjore,D=kantha
 ```
 
 ## Usage
 
 ```bash
-kanada <file | PDB ID> [style ...] [options]
+anuchitra <file | PDB ID> [style ...] [options]
 
-kanada 1ubq                         # default style (Jamini Roy); PDB IDs are downloaded once and cached
-kanada 1ubq raza gond warli         # several styles, one picture each
-kanada 1ubq doodle -o figures/      # save into a folder (or -o name.png)
-kanada 1ubq ray --size 4000         # picture size in pixels (default 2400)
-kanada 4hhb pichwai --chains A,B    # frame the view on some chains
-kanada 1ubq raza --seed 7           # another variation of the hand-drawn patterns
-kanada styles                       # list the styles, grouped
-kanada app                          # interactive app in the browser: rotate, try styles, export
-kanada --help
+anuchitra 1ubq                         # default style (Jamini Roy); PDB IDs are downloaded once and cached
+anuchitra 1ubq raza gond warli         # several styles, one picture each
+anuchitra 1ubq doodle -o figures/      # save into a folder (or -o name.png)
+anuchitra 1ubq ray --size 4000         # picture size in pixels (default 2400)
+anuchitra 4hhb pichwai --chains A,B    # frame the view on some chains
+anuchitra 1ubq raza --seed 7           # another variation of the hand-drawn patterns
+anuchitra styles                       # list the styles, grouped
+anuchitra app                          # interactive app in the browser: rotate, try styles, export
+anuchitra --help
 ```
 
 Style names are forgiving: `Raza`, `sher-gil`, `tagore`, `jamini` and `doodle` all work, and a typo gets a
@@ -178,23 +178,23 @@ Style names are forgiving: `Raza`, `sher-gil`, `tagore`, `jamini` and `doodle` a
 
 ## Install
 
-Kanada needs **Node.js 18 or newer** and **a Chrome-type browser** (Google Chrome, Chromium or Edge).
+Anuchitra needs **Node.js 18 or newer** and **a Chrome-type browser** (Google Chrome, Chromium or Edge).
 It runs on Linux, macOS and Windows.
 
 The repository is private, so the machine needs the GitHub CLI logged in to an account with access
 (`gh auth login`). Then:
 
 ```bash
-gh release download v0.1.0 -R mukherjeesutanu/kanada -p '*.tgz'
-npm install -g kanada-0.1.0.tgz
-kanada 1ubq raza
+gh release download v0.1.0 -R mukherjeesutanu/anuchitra -p '*.tgz'
+npm install -g anuchitra-0.1.0.tgz
+anuchitra 1ubq raza
 ```
 
-- Without admin rights: `npm install -g --prefix ~/.local kanada-0.1.0.tgz` (then `~/.local/bin` must be on PATH).
-- With conda: `conda create -n kanada -c conda-forge nodejs`, activate it, then the install line.
-- No `gh`? Download `kanada-0.1.0.tgz` from the Releases page in the browser, or copy it from another machine.
-- No browser found: install Chrome/Chromium, or `npx playwright install chromium`, or set `KANADA_CHROME=/path/to/chrome`.
-- Uninstall: `npm uninstall -g kanada`.
+- Without admin rights: `npm install -g --prefix ~/.local anuchitra-0.1.0.tgz` (then `~/.local/bin` must be on PATH).
+- With conda: `conda create -n anuchitra -c conda-forge nodejs`, activate it, then the install line.
+- No `gh`? Download `anuchitra-0.1.0.tgz` from the Releases page in the browser, or copy it from another machine.
+- No browser found: install Chrome/Chromium, or `npx playwright install chromium`, or set `ANUCHITRA_CHROME=/path/to/chrome`.
+- Uninstall: `npm uninstall -g anuchitra`.
 
 (`npm install -g github:...` does not work for this repo: npm links global git installs to a temporary folder.)
 
@@ -241,10 +241,10 @@ kanada 1ubq raza
 
 ## How it works
 
-Kanada is built on the rendering engine of [molart](https://github.com/martin-steinegger/molart) by Martin
+Anuchitra is built on the rendering engine of [molart](https://github.com/martin-steinegger/molart) by Martin
 Steinegger (MIT): structure loading, ribbon geometry, and a screen-space ink-and-paint composite, run in the
 browser with WebGL; the command line drives the same renderer in headless Chrome, so the CLI and the app give
-identical pictures. Kanada adds the 31 styles, a textured *ground* for every style (paper, cloth, plaster,
+identical pictures. Anuchitra adds the 31 styles, a textured *ground* for every style (paper, cloth, plaster,
 mud), the background control, and the friendly command.
 
 Every style is a small shader (`src/art/<style>/index.ts`) written from our own reading of the tradition.
@@ -254,9 +254,9 @@ a tribute to the techniques, not reproductions of anyone's work.
 ## Development
 
 ```bash
-git clone https://github.com/mukherjeesutanu/kanada && cd kanada
+git clone https://github.com/mukherjeesutanu/anuchitra && cd anuchitra
 npm install
-ln -s "$PWD/bin/kanada" ~/.local/bin/kanada   # runs this checkout; rebuilds automatically when sources change
+ln -s "$PWD/bin/anuchitra" ~/.local/bin/anuchitra   # runs this checkout; rebuilds automatically when sources change
 npm test                                      # unit tests
 ```
 
@@ -266,8 +266,8 @@ A new style is one file, `src/art/<id>/index.ts`, exporting an `ArtStyle`, regis
 
 ```bash
 # bump "version" in package.json, commit, then:
-npm pack --pack-destination release          # builds the app and writes release/kanada-<version>.tgz
-gh release create v<version> release/kanada-<version>.tgz -R mukherjeesutanu/kanada
+npm pack --pack-destination release          # builds the app and writes release/anuchitra-<version>.tgz
+gh release create v<version> release/anuchitra-<version>.tgz -R mukherjeesutanu/anuchitra
 ```
 
 ## Credits

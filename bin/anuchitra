@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Anuchitra launcher: runs the CLI with the project's own Node.js, so no conda activation or build step is needed.
+SELF=$(readlink -f "${BASH_SOURCE[0]}")
+ROOT=$(cd "$(dirname "$SELF")/.." && pwd)
+NODE=${ANUCHITRA_NODE:-}
+if [ -z "$NODE" ]; then
+  for c in "$HOME/anaconda3/envs/chitrakar/bin/node" "$HOME/miniconda3/envs/chitrakar/bin/node" "$(command -v node)"; do
+    [ -x "$c" ] && NODE=$c && break
+  done
+fi
+if [ -z "$NODE" ]; then echo "anuchitra: Node.js not found. Set ANUCHITRA_NODE=/path/to/node" >&2; exit 1; fi
+exec "$NODE" "$ROOT/cli/anuchitra.mjs" "$@"

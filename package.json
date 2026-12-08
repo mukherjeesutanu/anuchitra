@@ -1,12 +1,12 @@
 {
-  "name": "kanada",
+  "name": "anuchitra",
   "version": "0.1.0",
-  "description": "Kanada: protein structures painted in the manner of Indian artists (built on the molart engine); coordinates never change.",
+  "description": "Anuchitra: protein structures painted in the manner of Indian artists (built on the molart engine); coordinates never change.",
   "license": "MIT",
   "private": true,
   "type": "module",
   "bin": {
-    "kanada": "cli/kanada.mjs"
+    "anuchitra": "cli/anuchitra.mjs"
   },
   "scripts": {
     "dev": "vite",

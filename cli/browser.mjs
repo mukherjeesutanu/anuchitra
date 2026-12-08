@@ -30,9 +30,9 @@ export function serveStatic(root) {
   });
 }
 
-/** Find a Chromium executable: $KANADA_CHROME, Playwright cache, or system Chrome. */
+/** Find a Chromium executable: $ANUCHITRA_CHROME, Playwright cache, or system Chrome. */
 export function findChromium() {
-  if ((process.env.KANADA_CHROME || process.env.MOLART_CHROMIUM)) return (process.env.KANADA_CHROME || process.env.MOLART_CHROMIUM);
+  if ((process.env.ANUCHITRA_CHROME || process.env.MOLART_CHROMIUM)) return (process.env.ANUCHITRA_CHROME || process.env.MOLART_CHROMIUM);
   const cache = join(homedir(), '.cache', 'ms-playwright');
   if (existsSync(cache)) {
     const dirs = readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse();
@@ -64,7 +64,7 @@ export async function launch({ width = 1200, height = 900 } = {}) {
   });
   } catch (e) {
     throw new Error(`Could not start a Chrome-type browser${executablePath ? ` (${executablePath})` : ''}. Install Google Chrome, Chromium or Edge, ` +
-      `or run: npx playwright install chromium   (or point KANADA_CHROME at a browser).\n${String(e.message).split('\n')[0]}`);
+      `or run: npx playwright install chromium   (or point ANUCHITRA_CHROME at a browser).\n${String(e.message).split('\n')[0]}`);
   }
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
@@ -75,5 +75,5 @@ export async function launch({ width = 1200, height = 900 } = {}) {
 
 export async function openApp(page, baseUrl, query = 'empty=1') {
   await page.goto(`${baseUrl}?${query}`);
-  await page.waitForFunction(() => !!window.kanada, null, { timeout: 30000 });
+  await page.waitForFunction(() => !!window.anuchitra, null, { timeout: 30000 });
 }
