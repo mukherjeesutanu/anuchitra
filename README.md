@@ -3,7 +3,8 @@
 <h1 align="center">Anuchitra</h1>
 
 <p align="center"><b>Real protein, DNA and RNA structures, painted in the manner of Indian artists.</b><br>
-40 styles · one command · coordinates never change</p>
+40 styles · one command · coordinates never change<br>
+<a href="https://mukherjeesutanu.github.io/anuchitra/"><b>Open Anuchitra in your browser →</b></a></p>
 
 <p align="center"><sub>From left: triosephosphate isomerase as Jamini Roy (art mode), GFP as S. H. Raza's bindu (art mode),
 haemoglobin as a Pichwai, B-DNA as Madhubani, CheY as Gond.</sub></p>
@@ -21,7 +22,8 @@ The name is Sanskrit: **Anuchitra** (अणुचित्र), from *aṇu* (�
 
 ## Quick start
 
-**In the browser (easiest).** Download `anuchitra.html` from the
+**In the browser (easiest).** Open **https://mukherjeesutanu.github.io/anuchitra/** — nothing to install.
+To use it offline, download `anuchitra.html` from the
 [latest release](https://github.com/mukherjeesutanu/anuchitra/releases/latest) and double-click it. Nothing to
 install: it opens in your web browser (tested in Chrome; it needs WebGL 2) with every option on screen — type a PDB ID or open your own
 `.pdb` / `.cif` file (it never leaves your computer), pick one of the styles from the pictures on the left, set the
