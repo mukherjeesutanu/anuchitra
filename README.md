@@ -185,7 +185,7 @@ The repository is private, so the machine needs the GitHub CLI logged in to an a
 (`gh auth login`). Then:
 
 ```bash
-gh release download v0.1.0 -R mukherjeesutanu/anuchitra -p '*.tgz'
+gh release download v0.1.0 -R mukherjeesutanu/anuchitra -p 'anuchitra-*.tgz'
 npm install -g anuchitra-0.1.0.tgz
 anuchitra 1ubq raza
 ```
