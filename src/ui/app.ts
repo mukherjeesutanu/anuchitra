@@ -150,7 +150,8 @@ export class App {
     const canvas = h('canvas', { id: 'view', tabindex: '0', 'aria-label': 'Structure view. Drag to rotate, scroll to zoom, right-drag to pan.' }) as HTMLCanvasElement;
     const main = h('main', {}, canvas, h('div', { class: 'drop hidden', id: 'drop' }, 'Drop a .pdb / .cif / .mmcif file'));
     const ui = this.buildPanel();
-    main.append(ui.top, this.els.error);
+    const credit = h('div', { class: 'credit' }, 'Built on ', h('a', { href: 'https://martin-steinegger.github.io/molart/', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger');
+    main.append(ui.top, this.els.error, credit);
     root.append(ui.side, main, ui.opts);
     this.r = new MolartRenderer(canvas);
     this.r.style = getStyle(this.settings.style);
