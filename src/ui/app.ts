@@ -150,7 +150,7 @@ export class App {
     const canvas = h('canvas', { id: 'view', tabindex: '0', 'aria-label': 'Structure view. Drag to rotate, scroll to zoom, right-drag to pan.' }) as HTMLCanvasElement;
     const main = h('main', {}, canvas, h('div', { class: 'drop hidden', id: 'drop' }, 'Drop a .pdb / .cif / .mmcif file'));
     const ui = this.buildPanel();
-    const credit = h('div', { class: 'credit' }, 'Built on ', h('a', { href: 'https://martin-steinegger.github.io/molart/', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger');
+    const credit = h('div', { class: 'credit' }, h('span', { class: 'meaning-m' }, 'Anuchitra (अणुचित्र): anu, molecule + chitra, picture'), 'Built on ', h('a', { href: 'https://martin-steinegger.github.io/molart/', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger');
     main.append(ui.top, this.els.error, credit);
     root.append(ui.side, main, ui.opts);
     this.r = new MolartRenderer(canvas);
@@ -346,7 +346,7 @@ export class App {
     const side = h(
       'aside',
       { class: 'side', 'aria-label': 'Structure and style' },
-      h('header', {}, h('h1', {}, 'Anuchitra'), h('span', { class: 'sub' }, 'protein structures, painted')),
+      h('header', {}, h('h1', {}, 'Anuchitra'), h('span', { class: 'sub' }, 'protein structures, painted'), h('div', { class: 'meaning' }, 'अणुचित्र · anu, molecule + chitra, picture')),
       sec('Structure', h('div', { class: 'row' }, pdbId, fetchBtn, openBtn, file), sampleSel, info),
       sec('Style', find, technique, styleBtns),
     );
@@ -358,7 +358,7 @@ export class App {
       sec('Light', h('p', { class: 'technique' }, 'Sun adds a directional light with cast shadows; the slider turns it, the swatch tints it.'), h('div', { class: 'row light' }, lightOn, lightAngle, lightColor)),
       sec('Variation', h('div', { class: 'row' }, h('label', {}, 'Seed ', seed), dice)),
       sec('Export', h('div', { class: 'row' }, h('label', {}, 'Size '), size), exportSide, h('div', { class: 'row' }, galleryBtn), h('div', { class: 'row' }, resetBtn, camBtn)),
-      sec('Help', h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch the first ten styles. Drop a .pdb or .cif file anywhere on the picture; it never leaves your browser.'), h('p', { class: 'technique' }, 'Anuchitra (अणुचित्र): aṇu, atom, and citra, picture. Built on ', h('a', { href: 'https://github.com/martin-steinegger/molart', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger (MIT).')),
+      sec('Help', h('p', { class: 'technique' }, 'Drag to rotate, scroll to zoom, right-drag to pan. R resets the view; keys 1–9 and 0 switch the first ten styles. Drop a .pdb or .cif file anywhere on the picture; it never leaves your browser.'), h('p', { class: 'technique' }, 'Anuchitra (अणुचित्र): anu, molecule, and chitra, picture. Built on ', h('a', { href: 'https://github.com/martin-steinegger/molart', target: '_blank', rel: 'noopener' }, 'molart'), ' by Martin Steinegger (MIT).')),
     );
     const optBtn = h('button', { id: 'optBtn', class: 'round', 'aria-label': 'Show or hide the options', 'aria-expanded': 'true', title: 'Show or hide the options' }, '⚙');
     const app = () => document.getElementById('app');

@@ -17,8 +17,8 @@ Rabindranath Tagore's doodles, Warli, Gond, Kalighat and Tanjore. Alongside them
 watercolour) and two text styles that write the picture in binary or in the protein's own sequence. Each style still draws the real fold: helices, strands and loops stay where the coordinates
 put them, so the pictures are good for covers, posters, talks and teaching, not just decoration.
 
-The name is Sanskrit: **Anuchitra** (अणुचित्र), from *aṇu* (अणु), "atom, minute particle", and *citra* (चित्र),
-"picture": a picture made of atoms.
+The name is Sanskrit: **Anuchitra** (अणुचित्र), from *anu* (अणु), "molecule", and *chitra* (चित्र),
+"picture": a picture of a molecule.
 
 ## Quick start
 
